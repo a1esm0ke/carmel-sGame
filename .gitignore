@@ -1,0 +1,6 @@
+node_modules
+.wrangler
+app/server/data
+.claude
+# il codice del nido di prova resta solo sul PC
+design/codice-prova.txt

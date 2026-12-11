@@ -1,0 +1,9 @@
+{
+  "name": "nido",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "node server/node.mjs"
+  }
+}

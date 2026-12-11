@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nido, concept del gioco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, affettuoso: un progetto di coppia, chiaro e concreto
+   IDEA il libretto del bebè di un pet, scritto a quattro mani: due telefoni, un solo cucciolo
+   PICTURE due telefoni affiancati, Briciola che lancia la palla da uno schermo all'altro
+   COLOUR campo rosa corallo, inchiostro prugna, accento giallo girasole; notte prugna profonda
+   TYPE Fredoka (arrotondato, da cucciolo) + Nunito
+   LAYOUT titolo in alto sul campo rosa, telefoni a tutta larghezza sotto; sul telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1024);--ink:light-dark(#2b1838,#f6eaf3);--soft:light-dark(#6b5674,#c9b5cf);--pink:light-dark(#ff8fa8,#b94a68);--pinkp:light-dark(#ffe1e8,#3a1d33);--sun:light-dark(#ffc23d,#ffc23d);--plum:light-dark(#2b1838,#0f0816);--line:light-dark(#efdbe3,#3b2a45);--card:light-dark(#fff6f8,#241731);--me:#3d7bff;--her:#e23d78}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,72px);font-weight:700}
+h2{font-size:clamp(28px,4vw,40px);font-weight:600;margin-bottom:14px}
+h3{font-size:21px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--pink);color:#2b1838}
+:root[data-theme=dark] .hero{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#fff}}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{font-size:19px;font-weight:600;margin:14px 0 0}
+.verdict{background:var(--bg);color:var(--ink);border-radius:22px;padding:18px 22px}
+.verdict b{font-family:Fredoka,sans-serif;font-size:26px;display:block;line-height:1.1;margin-bottom:6px}
+.verdict p{margin:0;font-size:15.5px}
+.stage{margin-top:28px;background:var(--pinkp);border-radius:28px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 22px 20px;font-size:15px;color:var(--ink)}
+.caps b{display:block;font-family:Fredoka,sans-serif;font-size:17px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pinkp);outline:none}
+@media(max-width:900px){.nav{position:static}}
+.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.pill p{font-size:15.5px;margin:0}
+.num{font-family:Fredoka,sans-serif;font-weight:700;font-size:34px;color:var(--pink);line-height:1}
+.alt{background:var(--card)}
+.day{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.day li{display:grid;grid-template-columns:5.5em 6.5em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.day time{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600;white-space:nowrap}
+.who{font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;justify-self:start;white-space:nowrap;color:#fff}
+.w-me{background:var(--me)}.w-her{background:var(--her)}.w-both{background:var(--plum)}
+:root[data-theme=dark] .w-both{background:#5b3a6e}
+.day p{margin:0}
+.meters{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-weight:700;font-size:15px}
+.m i{display:block;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.m i span{display:block;height:100%;border-radius:99px;background:var(--pink)}
+.m em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.m.b i span{background:var(--me)}.m.c i span{background:var(--her)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.flow div{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;font-size:15px;position:relative}
+.flow b{display:block;font-family:Fredoka,sans-serif;font-size:18px;margin-bottom:2px}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--soft)}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;text-align:center}
+.stages svg{width:100%;height:auto;max-height:150px}
+.stages b{font-family:Fredoka,sans-serif;font-size:19px;display:block}
+.stages small{display:block;font-size:14px;color:var(--soft)}
+.species{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+.sp{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:14px 14px 16px;font-size:15px}
+.sp svg{display:block;width:100%;max-width:120px;height:auto;margin:0 auto 6px}
+.sp b{font-family:Fredoka,sans-serif;font-size:20px;display:block;line-height:1.1}
+.sp .r{display:inline-block;font-weight:800;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--pinkp);margin:4px 0 6px;white-space:nowrap}
+.sp p{margin:0}
+.ladder{list-style:none;margin:10px 0 0;padding:0}
+.ladder li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.ladder li span{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;white-space:nowrap}
+.ladder li:last-child span{color:var(--her)}
+.wow{columns:2 340px;column-gap:40px}
+.wow section{break-inside:avoid;margin-bottom:26px}
+.wow ol{margin:0;padding-left:1.3em}
+.wow li{margin-bottom:8px}
+.wow li b{font-weight:800}
+.src{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+td:first-child{font-weight:800;white-space:nowrap}
+.ok{color:#178a4c;font-weight:800}.no{color:#c4264f;font-weight:800}
+:root[data-theme=dark] .ok{color:#5fd99a}:root[data-theme=dark] .no{color:#ff7d9c}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:r}
+.road .pill h3{display:flex;gap:10px;align-items:baseline}
+.road ul{margin:8px 0 0;padding-left:1.1em;font-size:15.5px}
+.ask{background:var(--plum);color:#f6eaf3}
+.ask h2{color:#fff}
+.ask .pill{background:#3a2448;border-color:#4d3260;color:#f6eaf3}
+.ask .pill b{color:var(--sun);font-family:Fredoka,sans-serif;font-size:18px;display:block;margin-bottom:4px}
+footer{padding:24px max(5vw,16px);color:var(--soft);font-size:14px;text-align:left}
+#ball{offset-path:path("M250 205 C 330 40, 520 40, 640 230");animation:fly 3.2s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes fly{0%{offset-distance:0%}55%{offset-distance:100%}100%{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){#ball{animation:none;offset-distance:55%}}
+@media(max-width:900px){.species{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4,.road{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div::after{display:none}}
+@media(max-width:600px){.hero .top,.grid2,.grid4,.road,.flow,.caps{grid-template-columns:minmax(0,1fr)}.day li{grid-template-columns:4.6em minmax(0,1fr)}.day li p{grid-column:1/-1}.day time{font-size:24px}.m{grid-template-columns:7em minmax(0,1fr) 2.6em}.stages,.species{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f59a3c"/></linearGradient>
+    <linearGradient id="gBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#ffe3a8"/></linearGradient>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe4ff"/><stop offset="1" stop-color="#fff1d6"/></linearGradient>
+    <linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8a1"/><stop offset="1" stop-color="#ffe7c9"/></linearGradient>
+    <symbol id="pet" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".12"/>
+      <path d="M48 36 C44 24 36 16 34 9" stroke="#e08a32" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M72 36 C76 24 84 16 86 9" stroke="#e08a32" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="9" r="6" fill="#ff8fa8"/><circle cx="86" cy="9" r="6" fill="#ff8fa8"/>
+      <circle cx="32" cy="7" r="2" fill="#fff" opacity=".8"/><circle cx="84" cy="7" r="2" fill="#fff" opacity=".8"/>
+      <path d="M16 74 C16 44 36 30 60 30 C84 30 104 44 104 74 C104 98 86 110 60 110 C34 110 16 98 16 74Z" fill="url(#gBody)"/>
+      <path d="M104 74 C104 98 86 110 60 110 C78 104 92 92 94 70 Z" fill="#d97a26" opacity=".35"/>
+      <path d="M30 50 C38 38 50 34 60 34" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+      <ellipse cx="60" cy="86" rx="26" ry="19" fill="url(#gBelly)"/>
+      <ellipse cx="45" cy="66" rx="6" ry="8" fill="#2b1838"/><ellipse cx="75" cy="66" rx="6" ry="8" fill="#2b1838"/>
+      <circle cx="47" cy="63" r="2.4" fill="#fff"/><circle cx="77" cy="63" r="2.4" fill="#fff"/>
+      <ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/>
+      <path d="M54 77 Q60 83 66 77" stroke="#2b1838" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="42" cy="108" rx="10" ry="5" fill="#e08a32"/><ellipse cx="78" cy="108" rx="10" ry="5" fill="#e08a32"/>
+    </symbol>
+    <symbol id="bod" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".12"/>
+      <path d="M16 74 C16 44 36 30 60 30 C84 30 104 44 104 74 C104 98 86 110 60 110 C34 110 16 98 16 74Z" fill="var(--b1)"/>
+      <path d="M104 74 C104 98 86 110 60 110 C78 104 92 92 94 70 Z" fill="var(--b2)" opacity=".4"/>
+      <path d="M30 50 C38 38 50 34 60 34" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+      <ellipse cx="60" cy="86" rx="26" ry="19" fill="var(--bl)"/>
+      <ellipse cx="45" cy="66" rx="6" ry="8" fill="#2b1838"/><ellipse cx="75" cy="66" rx="6" ry="8" fill="#2b1838"/>
+      <circle cx="47" cy="63" r="2.4" fill="#fff"/><circle cx="77" cy="63" r="2.4" fill="#fff"/>
+      <ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/>
+      <path d="M54 77 Q60 83 66 77" stroke="#2b1838" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="42" cy="108" rx="10" ry="5" fill="var(--b2)"/><ellipse cx="78" cy="108" rx="10" ry="5" fill="var(--b2)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="band hero">
+  <div class="in">
+    <div class="top">
+      <div>
+        <h1>Nido</h1>
+        <p class="lead">Un cucciolo, due telefoni. Lo crescete in due, in tempo reale, dividendovi turni, dispensa e coccole. Lui si ricorda chi ha fatto cosa.</p>
+      </div>
+      <div class="verdict">
+        <b>Si può fare, come web app</b>
+        <p>Su iPhone, da Safari con "Aggiungi alla schermata Home", si apre a schermo intero come un'app vera, con notifiche push e il numerino rosso sull'icona. Serve un piccolo server gratuito che tenga il pet sincronizzato e mandi le notifiche anche a app chiusa.</p>
+      </div>
+    </div>
+    <figure class="stage" style="margin-inline:0;margin-bottom:0">
+      <svg viewBox="0 0 900 400" role="img" aria-label="Due telefoni affiancati: Briciola lancia una palla dal primo, la palla vola verso il secondo">
+        <circle cx="450" cy="70" r="26" fill="#ffc23d" opacity=".9"/>
+        <path d="M0 330 Q 225 300 450 322 T 900 318 V400 H0Z" fill="#ffc9d5" opacity=".6"/>
+        <g>
+          <ellipse cx="235" cy="384" rx="120" ry="10" fill="#2b1838" opacity=".14"/>
+          <rect x="128" y="22" width="214" height="360" rx="38" fill="#2b1838"/>
+          <rect x="140" y="34" width="190" height="336" rx="28" fill="url(#gSky)"/>
+          <rect x="205" y="44" width="60" height="14" rx="7" fill="#2b1838"/>
+          <rect x="166" y="80" width="78" height="70" rx="8" fill="#fff" opacity=".7"/>
+          <path d="M205 80 V150 M166 115 H244" stroke="#e7cfd8" stroke-width="4"/>
+          <circle cx="226" cy="98" r="9" fill="#ffc23d"/>
+          <rect x="140" y="270" width="190" height="100" fill="#f3c9a0"/>
+          <path d="M140 270 H330" stroke="#dca577" stroke-width="3"/>
+          <ellipse cx="292" cy="282" rx="28" ry="9" fill="#ff8fa8"/>
+          <use href="#pet" x="160" y="168" width="128" height="128"/>
+          <rect x="164" y="330" width="44" height="22" rx="11" fill="#3d7bff"/>
+        </g>
+        <g>
+          <ellipse cx="665" cy="384" rx="120" ry="10" fill="#2b1838" opacity=".14"/>
+          <rect x="558" y="22" width="214" height="360" rx="38" fill="#2b1838"/>
+          <rect x="570" y="34" width="190" height="336" rx="28" fill="url(#gDusk)"/>
+          <rect x="635" y="44" width="60" height="14" rx="7" fill="#2b1838"/>
+          <rect x="584" y="70" width="162" height="44" rx="14" fill="#fff" opacity=".92"/>
+          <circle cx="606" cy="92" r="11" fill="#f59a3c"/>
+          <rect x="624" y="84" width="96" height="7" rx="3.5" fill="#2b1838" opacity=".7"/>
+          <rect x="624" y="97" width="64" height="6" rx="3" fill="#2b1838" opacity=".35"/>
+          <rect x="570" y="270" width="190" height="100" fill="#e9b98c"/>
+          <path d="M570 270 H760" stroke="#cf9a6a" stroke-width="3"/>
+          <rect x="676" y="236" width="62" height="36" rx="12" fill="#9b6bd6"/>
+          <rect x="682" y="230" width="50" height="14" rx="7" fill="#b48ae6"/>
+          <path d="M600 300 q6 -6 12 0 M626 310 q6 -6 12 0" stroke="#cf9a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="716" y="330" width="44" height="22" rx="11" fill="#e23d78"/>
+        </g>
+        <path d="M250 205 C 330 40, 520 40, 640 230" stroke="#2b1838" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" fill="none" opacity=".45"/>
+        <g id="ball"><circle r="15" fill="#ff5a7a"/><path d="M-15 0 A15 15 0 0 0 15 0" fill="#fff" opacity=".9"/><circle r="15" fill="none" stroke="#2b1838" stroke-width="2.5"/></g>
+      </svg>
+      <figcaption class="caps">
+        <div><b>Il tuo telefono</b>Lanci la palla con un dito. Briciola la segue con gli occhi e scodinzola con le antenne.</div>
+        <div><b>In mezzo</b>Il server tiene un solo pet per due: stessa fame, stessa dispensa, stesso umore, in tempo reale.</div>
+        <div><b>Il suo telefono</b>La palla cade sul suo divano, e se lei ha l'app aperta Briciola le corre incontro. Se non ce l'ha, le arriva una notifica.</div>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sezioni"><div class="scroll">
+  <a href="#pilastri">Pilastri</a><a href="#giornata">Una giornata</a><a href="#turni">Turni e notifiche</a><a href="#pet">Il pet</a><a href="#dettagli">I 32 dettagli</a><a href="#ispirazioni">Ispirazioni</a><a href="#tecnica">Tecnica</a><a href="#piano">Piano</a><a href="#decidere">Da decidere</a>
+</div></nav>
+
+<section class="band" id="pilastri"><div class="in">
+  <h2>Quattro regole che lo distinguono da un Tamagotchi</h2>
+  <p>La ricerca dice una cosa chiara: le app di pet "per coppie" esistono già (Widgetable, FurTwo, Pengu), ma sono superficiali e piene di paywall. Nessuna è fatta con cura. Lo spazio è libero.</p>
+  <div class="grid4" style="margin-top:18px">
+    <div class="pill"><div class="num">1</div><h3>Vive anche senza di voi</h3><p>Il tempo è quello vero. Fame, sonno e umore si calcolano dall'ora: chiudi l'app per sei ore e la riapri, lui ha vissuto sei ore.</p></div>
+    <div class="pill"><div class="num">2</div><h3>Ricorda chi fa cosa</h3><p>Due legami separati, uno per te e uno per lei. Le preferenze nascono da come lo trattate: chi lo mette a letto, chi cucina il suo piatto preferito.</p></div>
+    <div class="pill"><div class="num">3</div><h3>Serve la squadra</h3><p>Una dispensa sola, un salvadanaio solo, turni di guardia. Alcune cose riescono solo se le fate in due, a volte nello stesso momento.</p></div>
+    <div class="pill"><div class="num">4</div><h3>Può morire, ma è difficile</h3><p>Se lo trascurate si sporca, fa il broncio, si ammala. Muore solo dopo 6 giorni senza nessuna cura e tanti avvisi. Per le vacanze c'è la pensione dalla nonna.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="giornata"><div class="in grid2">
+  <div>
+    <h2>Un martedì con Briciola</h2>
+    <p>Esempio inventato per far vedere il ritmo: poche notifiche, quasi tutte a una sola persona, e due momenti in cui siete insieme.</p>
+    <div class="meters" style="margin-top:22px" aria-label="Stato di Briciola alle 18:30, esempio">
+      <h3>Stato alle 18:30</h3>
+      <div class="m"><span>Fame</span><i><span style="width:38%"></span></i><em>38%</em></div>
+      <div class="m"><span>Pulizia</span><i><span style="width:80%"></span></i><em>80%</em></div>
+      <div class="m"><span>Energia</span><i><span style="width:55%"></span></i><em>55%</em></div>
+      <div class="m"><span>Umore</span><i><span style="width:90%"></span></i><em>90%</em></div>
+      <div class="m"><span>Salute</span><i><span style="width:96%"></span></i><em>96%</em></div>
+      <div class="m b"><span>Legame con te</span><i><span style="width:72%"></span></i><em>72%</em></div>
+      <div class="m c"><span>Legame con lei</span><i><span style="width:81%"></span></i><em>81%</em></div>
+    </div>
+  </div>
+  <ol class="day">
+    <li><time>07:40</time><span class="who w-me">Tu</span><p>Briciola si sveglia e guarda fuori: piove davvero dove abitate, quindi resta sotto la coperta. La notifica della colazione arriva solo a te, che hai il turno del mattino.</p></li>
+    <li><time>08:15</time><span class="who w-her">Lei</span><p>Sul tram fa la spesa al mercatino del giorno: oggi ci sono fragole, che a Briciola piacciono, e cavolo, che odia. La dispensa è condivisa.</p></li>
+    <li><time>13:05</time><span class="who w-me">Tu</span><p>Pranzo. Sei in riunione e non rispondi: dopo 20 minuti la notifica passa a lei, con un testo che non accusa nessuno.</p></li>
+    <li><time>13:30</time><span class="who w-her">Lei</span><p>Cucina fragole e yogurt. Briciola mangia, poi si siede vicino al bordo del suo schermo: oggi preferisce lei.</p></li>
+    <li><time>18:30</time><span class="who w-both">Insieme</span><p>Avete l'app aperta tutti e due: le antenne si drizzano e partono le scintille. Vi lanciate la palla da un telefono all'altro.</p></li>
+    <li><time>22:40</time><span class="who w-her">Lei</span><p>Lo mette a letto lei, che ha il turno della sera. Notte silenziosa per entrambi.</p></li>
+    <li><time>03:10</time><span class="who w-both">Insieme</span><p>Briciola sogna: una scenetta con la palla e le fragole. Al mattino la trovate nel diario dei sogni.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" id="turni"><div class="in">
+  <h2>Il testimone: chi è di turno riceve le notifiche</h2>
+  <div class="grid2">
+    <div>
+      <p>Non ci sono ruoli rigidi: entrambi potete fare tutto. Vi passate però un <b>testimone</b>, e solo chi ce l'ha riceve gli avvisi. Lo passate con un tap ("stasera ci penso io") oppure fissate i turni una volta, per esempio mattina tu e sera lei, nel weekend a giorni alterni.</p>
+      <p>FurTwo, l'app più simile, usa ruoli fissi: uno nutre e l'altro gioca. Le recensioni dicono che se uno dei due è impegnato l'altro resta bloccato. Le ricerche sul gioco cooperativo vanno nella stessa direzione: dipendere l'uno dall'altro avvicina, ma i vincoli troppo rigidi stancano.</p>
+    </div>
+    <div>
+      <p><b>Ruoli morbidi.</b> Il pet sviluppa affinità sue: magari mangia più volentieri quando cucini tu e si addormenta prima se lo culla lei. Fare a turno dà un bonus, ma l'assenza di uno dei due non viene mai punita.</p>
+      <p><b>Ore di silenzio</b> per ciascuno, al massimo 4 o 5 notifiche al giorno, e il numerino sull'icona al posto della notifica quando non c'è fretta.</p>
+    </div>
+  </div>
+  <div class="flow" aria-label="Percorso di una notifica">
+    <div><b>Succede qualcosa</b>Briciola ha fame, oppure è arrivato il mercatino</div>
+    <div><b>Chi è di turno?</b>La notifica va solo a lui o a lei, rispettando le ore di silenzio</div>
+    <div><b>Nessuno risponde</b>Dopo 20 minuti, che potete cambiare, passa all'altro</div>
+    <div><b>Ancora niente</b>Niente spam: Briciola si arrangia, fa il broncio e se lo ricorda</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pet"><div class="in">
+  <h2>Un uovo a sorpresa: non sapete chi uscirà</h2>
+  <p>All'inizio vi arriva un uovo, sempre diverso. Ne esce una creatura originale scelta a caso, e ogni specie ha un carattere, gusti e bisogni suoi. L'uovo dà qualche indizio a chi lo guarda bene: puntini colorati, un tepore, un movimento di notte. Anche il modo in cui lo covate sposta un po' le probabilità. Briciola, quella dell'esempio, è solo una delle possibilità.</p>
+  <div class="species">
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pet"/></svg><b>Briciola</b><span class="r">Comune, 28%</span><p>Goloso e chiacchierone. Ha sempre fame, ma perdona subito.</p></div>
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true" style="--b1:#8fd16a;--b2:#4f9a3a;--bl:#eaf8d9"><path d="M60 34 C60 24 60 18 62 12" stroke="#4f9a3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 14 C70 2 88 4 92 10 C82 18 70 19 62 14Z" fill="#5fb84a"/><path d="M60 22 C52 12 38 14 36 20 C44 26 54 26 60 22Z" fill="#7fcb5e"/><use href="#bod"/></svg><b>Muschio</b><span class="r">Comune, 28%</span><p>Tranquillo. Felicissimo quando piove davvero da voi, al sole troppo a lungo si secca.</p></div>
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true" style="--b1:#c6d2ff;--b2:#8794e0;--bl:#f3f5ff"><circle cx="44" cy="36" r="11" fill="#e2e7ff"/><circle cx="60" cy="28" r="14" fill="#eef1ff"/><circle cx="77" cy="36" r="11" fill="#e2e7ff"/><use href="#bod"/></svg><b>Nuvola</b><span class="r">Comune, 28%</span><p>Dormigliona e sensibile. Si gonfia quando è felice, pioviggina quando è triste.</p></div>
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true" style="--b1:#ff7a5c;--b2:#c63d2f;--bl:#ffe0c8"><path d="M60 36 C44 28 50 14 57 3 C60 14 70 12 68 1 C82 14 78 30 60 36Z" fill="#ffc23d"/><path d="M60 35 C52 30 55 22 60 15 C62 22 68 22 67 15 C72 24 70 32 60 35Z" fill="#ff8a3d"/><use href="#bod"/></svg><b>Brace</b><span class="r">Non comune, 10%</span><p>Testardo e affettuoso. Odia il bagno, d'inverno scalda la stanza, se si arrabbia fuma.</p></div>
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true" style="--b1:#fbe6ef;--b2:#d7a3c1;--bl:#ffffff"><circle cx="32" cy="42" r="13" fill="#f3cbdd"/><circle cx="88" cy="42" r="13" fill="#f3cbdd"/><circle cx="32" cy="42" r="6" fill="#ffb0cc"/><circle cx="88" cy="42" r="6" fill="#ffb0cc"/><path d="M98 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#ffc23d"/><use href="#bod"/></svg><b>Perla</b><span class="r">Rara, 5%</span><p>Delicata. Si ammala più facilmente, ma ricorda tutto e impara il doppio delle parole.</p></div>
+    <div class="sp"><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="26" ry="5" fill="#000" opacity=".12"/><path d="M60 18 C86 18 96 58 96 78 C96 98 82 110 60 110 C38 110 24 98 24 78 C24 58 34 18 60 18Z" fill="#2b1838"/><text x="60" y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="48" fill="#ffc23d">?</text></svg><b>Segreta</b><span class="r">Rarissima, 1%</span><p>Non ve lo diciamo. Si dice che esca solo da un uovo covato da tutti e due, di notte.</p></div>
+  </div>
+  <h3>Poi cresce in sei settimane, e diventa ciò che gli avete insegnato</h3>
+  <div class="stages" style="margin:20px 0 26px">
+    <div><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="26" ry="5" fill="#000" opacity=".12"/><path d="M60 22 C84 22 94 60 94 78 C94 98 80 110 60 110 C40 110 26 98 26 78 C26 60 36 22 60 22Z" fill="#fff3dc" stroke="#f0c98a" stroke-width="3"/><path d="M40 70 l8 -8 8 8 8 -8 8 8 8 -8" stroke="#ff8fa8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 44 C44 36 50 32 56 31" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>Uovo</b><small>giorni 0 e 1: uovo a sorpresa, si schiude solo se l'avete scaldato in due</small></div>
+    <div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pet" x="30" y="48" width="60" height="60"/></svg><b>Cucciolo</b><small>settimana 1: dorme tanto, impara il vostro nome</small></div>
+    <div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pet" x="18" y="28" width="84" height="84"/></svg><b>Ragazzino</b><small>settimane 2 a 5: gusti, capricci, primi rancori</small></div>
+    <div><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pet" x="4" y="6" width="112" height="112"/></svg><b>Adulto</b><small>dalla settimana 6: ogni specie ha più forme adulte, decise da come l'avete cresciuto</small></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Le statistiche, poche e leggibili</h3>
+      <p>Fame, pulizia, energia, umore e salute, più un legame per ciascuno di voi. Non le guardate tanto sulle barre: le vedete sul pet. Pancia che brontola, macchie di fango, occhi pesanti, antenne giù.</p>
+      <h3 style="margin-top:18px">La dispensa e le ghiande</h3>
+      <p>Le ghiande sono la moneta, e si guadagnano solo giocando: niente soldi veri. Ogni giorno il mercatino ha merce diversa. Due o tre ingredienti fanno una ricetta, e il ricettario si riempie mano a mano che le scoprite. I gusti di Briciola emergono con il tempo: se esagerate con un cibo, prima o poi lo rifiuta.</p>
+    </div>
+    <div>
+      <h3>Può morire, ma solo se lo abbandonate davvero</h3>
+      <p>Il conto parte dall'ultima cura di uno dei due, e basta una cura qualsiasi per azzerarlo. I giorni sono una proposta da tarare.</p>
+      <ol class="ladder">
+        <li><span>6 ore</span>Fa il broncio e vi gira le spalle.</li>
+        <li><span>1 giorno</span>Sporco, giù di morale, mangia poco.</li>
+        <li><span>2 giorni</span>Si ammala. Per guarirlo serve una cura fatta da tutti e due.</li>
+        <li><span>4 giorni</span>È grave. Arriva una notifica al giorno a entrambi, e vi chiama per nome.</li>
+        <li><span>6 giorni</span>Se nessuno dei due è passato, muore.</li>
+      </ol>
+      <p style="margin-top:12px">Prima di un viaggio lo portate in <b>pensione dalla nonna</b>, fino a 14 giorni: non rischia niente e torna con le cartoline. Se muore non c'è nessuna resurrezione a pagamento, che è proprio la cosa che i giocatori odiano di FurTwo. Al suo posto cresce un alberello col suo nome in giardino, l'album resta, e il prossimo uovo nasce con un suo ricordo, come un giocattolo o un tic.</p>
+      <h3 style="margin-top:18px">Se uno dei due sparisce</h3>
+      <p>Il rischio più grande di un gioco a due è che uno smetta. Allora Briciola tiene una sedia vuota e saluta il genitore assente quando torna, correndogli incontro. L'altro può andare avanti da solo, senza penalità.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="dettagli"><div class="in">
+  <h2>I 32 dettagli che fanno drizzare le antenne</h2>
+  <p>Sono le piccole cose che rendono vivo un mondo, come in GTA o in Red Dead. Molte arrivano da giochi amati, indicati in grigio; le altre sono idee nostre, pensate per due telefoni.</p>
+  <div class="wow" style="margin-top:20px">
+    <section><h3>Memoria</h3><ol>
+      <li><b>Due legami separati.</b> Chi lo cura di più gli cambia il carattere. <span class="src">Chao, Sonic Adventure 2</span></li>
+      <li><b>Impara il vostro nome</b> e quello di qualche oggetto, se glielo ripetete mentre lo guarda. <span class="src">Creatures, Nintendogs</span></li>
+      <li><b>Piccoli rancori.</b> Gli hai fatto il bagno quando non voleva? Per un'ora ti gira le spalle. <span class="src">The Sims</span></li>
+      <li><b>Abitudini imparate.</b> Se mangia sempre alle 8, alle 7:55 aspetta già davanti alla ciotola.</li>
+      <li><b>Diario dei sogni.</b> Di notte rivede la giornata in piccole scenette.</li>
+      <li><b>Album delle prime volte.</b> Prima parola, primo raffreddore, primo broncio, ognuno con la data.</li>
+      <li><b>Date vostre.</b> Si ricorda l'anniversario e i vostri compleanni. <span class="src">Seaman</span></li>
+    </ol></section>
+    <section><h3>Il corpo</h3><ol start="8">
+      <li><b>La trascuratezza si vede</b> addosso: fango, pelo arruffato, una pulce che salta. <span class="src">Nintendogs</span></li>
+      <li><b>Animazioni di attesa:</b> sbadiglia, si gratta, insegue una mosca, si addormenta a metà gioco.</li>
+      <li><b>Le antenne dicono l'umore:</b> dritte se è felice, giù se è triste, attorcigliate se è curioso.</li>
+      <li><b>Cresce davvero:</b> le proporzioni cambiano giorno per giorno, non a scatti.</li>
+      <li><b>Mangia con gusto o con disgusto,</b> e con il cibo che odia sputa i pezzi.</li>
+      <li><b>Sollievo visibile</b> quando lo lavi o lo liberi da un peso. <span class="src">Red Dead Redemption 2</span></li>
+      <li><b>Se il legame è forte resiste:</b> malato, tira avanti con un sorriso. <span class="src">Pokémon</span></li>
+    </ol></section>
+    <section><h3>Il mondo vero</h3><ol start="15">
+      <li><b>Il meteo vero</b> di casa vostra: si rintana se piove, gioca sulla neve la prima volta che nevica.</li>
+      <li><b>Giorno e notte veri:</b> la stanza si scurisce, accende la lampada, la sera sbadiglia.</li>
+      <li><b>Le stagioni</b> cambiano l'arredo, dalle foglie secche alle lucine di Natale. <span class="src">Finch</span></li>
+      <li><b>Pensione dalla nonna:</b> prima di un viaggio ce lo lasciate, e torna con le cartoline di quello che ha visto. <span class="src">Neko Atsume, Finch</span></li>
+      <li><b>Visite a sorpresa:</b> un passerotto, un vicino, ognuno lascia un regalino. <span class="src">Neko Atsume</span></li>
+      <li><b>Dopo un'assenza lunga</b> dice "quanto tempo!" e ha i capelli dritti come appena sveglio. <span class="src">Animal Crossing</span></li>
+    </ol></section>
+    <section><h3>Voi due</h3><ol start="21">
+      <li><b>Palla da un telefono all'altro:</b> la lanci tu, cade sul divano di lei.</li>
+      <li><b>Le scintille</b> quando avete l'app aperta tutti e due nello stesso momento.</li>
+      <li><b>Corre verso il bordo</b> dello schermo dalla parte di chi non vede da più tempo.</li>
+      <li><b>L'uovo dà indizi</b> sulla specie e si schiude solo se l'avete covato tutti e due.</li>
+      <li><b>Doppio tap insieme:</b> certe coccole valgono il doppio se le fate entro 5 secondi l'uno dall'altra.</li>
+      <li><b>Bigliettini:</b> lasci un messaggio attaccato alla ciotola e lei lo trova quando gli dà da mangiare.</li>
+      <li><b>Imita i vostri tic:</b> il ritmo con cui tu lo accarezzi, l'ora in cui lei arriva sempre.</li>
+    </ol></section>
+    <section><h3>La casa</h3><ol start="28">
+      <li><b>Lascia tracce:</b> briciole sul tappeto, giocattoli in giro, impronte di fango dopo la pioggia.</li>
+      <li><b>I regali dalle passeggiate</b> finiscono su uno scaffale da collezione. <span class="src">Nintendogs</span></li>
+      <li><b>Il suo angolo preferito</b> nasce dove l'avete coccolato di più.</li>
+      <li><b>La cuccia si consuma</b> e si sistema: il cuscino si appiattisce e lo sprimacciate.</li>
+      <li><b>Il diario di casa:</b> un piccolo registro che mostra chi ha fatto cosa ogni giorno.</li>
+    </ol></section>
+  </div>
+</div></section>
+
+<section class="band alt" id="ispirazioni"><div class="in">
+  <h2>Cosa prendiamo, e cosa evitiamo, dai giochi che esistono</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Gioco</th><th>Da prendere</th><th>Da evitare</th></tr></thead>
+    <tbody>
+      <tr><td>Widgetable</td><td>Pet in comune per le coppie, messaggi del pet che fanno sorridere</td><td>Metà funzioni a pagamento, cibo in cambio di pubblicità, errori di sincronizzazione</td></tr>
+      <tr><td>FurTwo</td><td>Dividere i compiti, giocare insieme</td><td>Ruoli fissi che bloccano, resurrezione a pagamento, abbonamento da 8 dollari a settimana</td></tr>
+      <tr><td>Pengu</td><td>Un carattere plasmato da tutti e due</td><td>Senso di solitudine quando il partner sparisce, richiesta forzata di 5 stelle</td></tr>
+      <tr><td>Finch</td><td>Avventure a tempo, check-in mattina e sera, zero sensi di colpa</td><td>Onboarding lungo</td></tr>
+      <tr><td>Tamagotchi Paradise</td><td>Il pet adulto continua a vivere, i geni passano ai figli</td><td>Gioco online assente, progressi lenti</td></tr>
+      <tr><td>Neko Atsume</td><td>Lasci qualcosa, torni e trovi una sorpresa</td><td>Poca interazione diretta</td></tr>
+      <tr><td>Bondee</td><td>Lo spazio condiviso</td><td>Niente profondità: lo guardi e chiudi. È morto in pochi mesi</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="tecnica"><div class="in grid2">
+  <div>
+    <h2>La tecnica, in breve</h2>
+    <p><b>Il gioco</b> è una web app (PWA) ospitata gratis su Cloudflare Pages. Ciascuno di voi la apre in Safari, tocca Condividi e poi "Aggiungi alla schermata Home", e da lì si comporta come un'app.</p>
+    <p><b>Il cervello</b> è un piccolo server su Cloudflare (Worker più un Durable Object), che tiene un solo pet per tutti e due e vi sincronizza in tempo reale. Sa a che ora Briciola avrà fame e manda la notifica a quell'ora precisa, anche con i telefoni bloccati. Il piano gratuito basta e avanza, senza carta di credito.</p>
+    <p><b>La simulazione</b> si calcola dagli orari, non da un timer: per questo funziona anche quando l'app è chiusa, e quando la riaprite recupera all'istante.</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Su iPhone</th><th>Funziona?</th></tr></thead>
+    <tbody>
+      <tr><td>Schermo intero, icona sulla Home</td><td><span class="ok">Sì</span>, anche in Italia e nell'UE</td></tr>
+      <tr><td>Notifiche push ad app chiusa</td><td><span class="ok">Sì</span>, ma non sono garantite al 100%; Full immersion e Non disturbare le bloccano</td></tr>
+      <tr><td>Numerino rosso sull'icona</td><td><span class="ok">Sì</span></td></tr>
+      <tr><td>Bottoni dentro la notifica</td><td><span class="no">No</span>, il tap apre l'app</td></tr>
+      <tr><td>Widget sulla Home</td><td><span class="no">No</span>, servirebbe un'app nativa</td></tr>
+      <tr><td>Vibrazione</td><td><span class="no">No</span>, solo un piccolo "tic" con un trucco</td></tr>
+      <tr><td>Suoni</td><td><span class="ok">Sì</span>, dopo il primo tocco</td></tr>
+      <tr><td>Salvataggi</td><td><span class="ok">Sì</span>, sul server, quindi non si perde niente</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="piano"><div class="in">
+  <h2>Quattro tappe, ognuna giocabile</h2>
+  <div class="road">
+    <div class="pill"><h3><span class="num">1</span>Il cucciolo</h3><ul><li>Uovo a sorpresa, prime 3 specie animate</li><li>Statistiche calcolate dagli orari</li><li>Cibo, bagno, gioco e nanna</li><li>Su un telefono solo</li></ul></div>
+    <div class="pill"><h3><span class="num">2</span>In due</h3><ul><li>Server e sincronizzazione</li><li>Un codice per collegare i due telefoni</li><li>Legami separati, dispensa condivisa</li><li>Le scintille</li></ul></div>
+    <div class="pill"><h3><span class="num">3</span>Notifiche e turni</h3><ul><li>Push ad app chiusa</li><li>Testimone, turni, ore di silenzio</li><li>Passaggio all'altro dopo 20 minuti</li><li>Numerino sull'icona</li></ul></div>
+    <div class="pill"><h3><span class="num">4</span>I dettagli</h3><ul><li>Brace, Perla, la specie segreta e le forme adulte</li><li>Malattia, pensione dalla nonna, alberello</li><li>Meteo vero, stagioni, sogni</li><li>Palla tra telefoni, bigliettini</li><li>Gli altri dettagli, uno alla volta</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band ask" id="decidere"><div class="in">
+  <h2>Cosa è deciso e cosa resta aperto</h2>
+  <div class="grid4">
+    <div class="pill"><b>Deciso</b>Uovo casuale con creature originali. Può morire, ma raramente. Ruoli morbidi con il testimone per le notifiche.</div>
+    <div class="pill"><b>Quanto è severo</b>6 giorni senza cure prima che muoia vi sembrano giusti, o li volete più corti per avere più tensione?</div>
+    <div class="pill"><b>Le specie</b>Vi piacciono queste sei? Se avete idee per altre creature, le aggiungiamo alla lista dell'uovo.</div>
+    <div class="pill"><b>Nomi e stile</b>"Nido" è provvisorio. Il pet lo chiamate voi quando nasce. Lo stile morbido e arrotondato di questa pagina va bene?</div>
+  </div>
+</div></section>
+
+<footer>Proposta basata su una ricerca fatta a novembre 2026 su app per coppie, giochi di animali virtuali e limiti delle web app su iOS. La giornata e le statistiche sono un esempio.</footer>
+
+</body>
+</html>

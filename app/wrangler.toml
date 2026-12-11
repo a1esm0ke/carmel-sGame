@@ -1,0 +1,39 @@
+# Nido su Cloudflare. Per pubblicarlo (dalla cartella app):
+#   npx wrangler login     (accedi tu con il tuo account Cloudflare)
+#   npx wrangler deploy
+name = "nido"
+main = "server/worker.js"
+compatibility_date = "2026-11-01"
+# request.signal: il nido si accorge subito che un telefono ha chiuso la diretta (server/worker.js, "abort"),
+# invece che al ping dopo (fino a 20 s sveglio e pagato per niente). Di base solo dalle date 2026-11-17 in poi.
+compatibility_flags = ["enable_request_signal"]
+
+# Prima di ogni pubblicazione: l'elenco completo dei file e la versione del service worker (tools/stamp.mjs), così i
+# telefoni aprono l'app dalla copia salvata e la aggiornano tutta insieme.
+[build]
+command = "node tools/stamp.mjs"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "NEST"
+class_name = "NestDO"
+
+# Il portinaio dei nidi nuovi: al massimo qualche nido nuovo al giorno (server/core.js, GATE).
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "GateDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["NestDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["GateDO"]
+
+[vars]
+# "1" attiva gli strumenti di prova (salti nel tempo). Lascialo "0" per giocare davvero.
+NIDO_DEV = "0"

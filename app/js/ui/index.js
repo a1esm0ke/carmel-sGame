@@ -1,0 +1,37 @@
+// Registro delle interfacce dei moduli.
+import home from './home.js';
+import tug from './tug.js';
+import bubbles from './bubbles.js';
+import hide from './hide.js';
+import xylo from './xylo.js';
+import tricks from './tricks.js';
+import walk from './walk.js';
+import seasons from './seasons.js';
+import wardrobe from './wardrobe.js';
+import photos from './photos.js';
+import cook from './cook.js';
+import duo from './duo.js';
+import bond from './bond.js';
+import shop from './shop.js';
+import rare from './rare.js';
+import beauty from './beauty.js';
+import gym from './gym.js';
+import guide from './guide.js';
+import events from './events.js';
+import mind from './mind.js';
+import garden from './garden.js';
+import secret from './secret.js';
+import life from './life.js';
+import cards from './cards.js';
+import collection from './collection.js';
+import calendar from './calendar.js';
+import yard from './yard.js';
+import story from './story.js';
+import insieme from './insieme.js';
+import blackjack from './blackjack.js';
+import burraco from './burraco.js';
+import wheel from './wheel.js';
+import levels from './levels.js';
+import tutorial from './tutorial.js';
+
+export const UI_MODULES = [home, tug, bubbles, hide, xylo, tricks, walk, seasons, wardrobe, photos, cook, duo, bond, shop, rare, beauty, gym, guide, events, mind, garden, secret, life, cards, collection, calendar, yard, story, insieme, wheel, blackjack, burraco, levels, tutorial];
