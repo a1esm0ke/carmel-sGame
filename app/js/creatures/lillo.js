@@ -47,7 +47,7 @@ export default {
       + `<path fill="${c.spot}" opacity=".7" d="${ovals([[60, 45, 3.2, 2], [54, 47.5, 1.3], [66, 47.5, 1.3]])}"/>`;
     const nose = `<path fill="${dark(c.b1, .45)}" d="${ovals([[57, 75, 1.1, .8], [63, 75, 1.1, .8]])}"/>`;
     const foot = shape(FOOT, skin.url, { w: LW2 }) + `<path d="M38 111 v-3 M44 111 v-3" stroke="${LINE}" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`;
-    const limbs = foot + mirror(foot);
+    const limbs = `<g class="pet-paw pet-paw-l">${foot}</g><g class="pet-paw pet-paw-r">${mirror(foot)}</g>`;
     const cheeks = `<ellipse cx="34" cy="78" rx="6.5" ry="4.2" fill="${c.spot}" opacity=".55"/><ellipse cx="86" cy="78" rx="6.5" ry="4.2" fill="${c.spot}" opacity=".55"/>`;
     return { defs, back, body, nose, limbs, cheeks, shape: `${BODY} ${HEAD}`, shadowRx: 40 };
   },

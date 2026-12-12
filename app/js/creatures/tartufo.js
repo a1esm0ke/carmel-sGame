@@ -42,7 +42,7 @@ export default {
     const front = earL + mirror(earL);
     const nose = `<ellipse cx="60" cy="73" rx="5.2" ry="3.7" fill="#3a2421" stroke="${LINE}" stroke-width="1.2"/><ellipse cx="58.3" cy="71.7" rx="1.9" ry="1" fill="#fff" opacity=".6"/>`;
     const leg = shape(LEG, white.url) + `<path d="M39 111 v-3.5 M44.5 111 v-3.5" stroke="${LINE}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
-    const limbs = leg + mirror(leg);
+    const limbs = `<g class="pet-paw pet-paw-l">${leg}</g><g class="pet-paw pet-paw-r">${mirror(leg)}</g>`;
     return { defs, back, body, front, nose, limbs, shape: `${BODY} ${HEAD}`, shadowRx: 40 };
   },
 };

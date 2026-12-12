@@ -65,7 +65,9 @@ function eyes(expr, c) {
   // Occhioni lucidi come nelle illustrazioni: pupilla scura, iride tinta col colore della specie, due riflessi.
   const iris = (c && (c.spot || c.b2)) || '#7a4a6a';
   const one = (x) => `<ellipse cx="${x}" cy="66" rx="6.4" ry="8.2" fill="${INK}"/><ellipse cx="${x}" cy="69.4" rx="4.7" ry="4.4" fill="${iris}" opacity=".5"/>`
-    + `<circle cx="${x + 2.2}" cy="62.4" r="2.8" fill="#fff"/><circle cx="${x - 2.5}" cy="70.4" r="1.3" fill="#fff" opacity=".85"/>`;
+    + `<path d="M${x - 3.5} 70.7Q${x} 73.1 ${x + 3.4} 70.7" fill="none" stroke="#fff" stroke-width=".9" opacity=".36"/>`
+    + `<circle cx="${x + 2.2}" cy="62.4" r="2.8" fill="#fff"/><circle cx="${x - 2.5}" cy="70.4" r="1.3" fill="#fff" opacity=".85"/>`
+    + `<path d="M${x - 4.7} 61.2Q${x} 57.8 ${x + 4.8} 61.2" fill="none" stroke="#fff" stroke-width="1" opacity=".25" stroke-linecap="round"/>`;
   const open = one(45) + one(75);
   const line = (d) => `<path d="${d}" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   switch (expr) {
@@ -88,6 +90,14 @@ function eyes(expr, c) {
     default:
       return open;
   }
+}
+
+// Guance a due velature: leggibili anche a dimensione telefono, senza coprire i segni delle singole specie.
+function softCheeks(expr) {
+  const op = expr === 'sleep' || expr === 'sick' ? .37 : expr === 'happy' || expr === 'love' ? .72 : .56;
+  const one = (x, flip) => `<ellipse cx="${x}" cy="78" rx="7.5" ry="4.7" fill="#ff8fa8" opacity="${op}"/>`
+    + `<ellipse cx="${x - 1.8 * flip}" cy="76.7" rx="3.5" ry="1.5" fill="#fff6ef" opacity=".42"/>`;
+  return one(34, 1) + one(86, -1);
 }
 
 function mouth(expr) {
@@ -223,7 +233,7 @@ export function petMarkup(sp, expr, o = {}) {
   const sx = (puff ? 1.04 : droop > .6 ? 1.05 : 1) * ag.sx, sy = (puff ? .97 : droop > .6 ? .95 : 1) * ag.sy;
   const squash = sx !== 1 || sy !== 1 ? `translate(60 110) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-60 -110)` : '';
   const eyeK = ag.eye !== 1 ? `transform="translate(60 68) scale(${ag.eye}) translate(-60 -68)"` : '';
-  return `${glow}${pt.aura}${tl.back}<ellipse cx="60" cy="112" rx="41" ry="7.5" fill="#000" opacity=".06"/><ellipse cx="60" cy="111.6" rx="29" ry="5" fill="#000" opacity=".12"/>
+  return `${glow}${pt.aura}${tl.back}<g class="pet-shadow"><ellipse cx="60" cy="112" rx="41" ry="7.5" fill="#000" opacity=".06"/><ellipse cx="60" cy="111.6" rx="29" ry="5" fill="#000" opacity=".12"/></g>
   <g class="breathe"><g transform="${squash}">
     ${pt.back}
     <path d="${BODY}" fill="${c.b1}"/>
@@ -234,8 +244,8 @@ export function petMarkup(sp, expr, o = {}) {
     <ellipse cx="22" cy="88" rx="6" ry="8" fill="${c.b1}" transform="rotate(20 22 88)"/><ellipse cx="98" cy="88" rx="6" ry="8" fill="${c.b1}" transform="rotate(-20 98 88)"/>
     ${stars}${blot}${sickTint}
     <g class="gaze"><g class="eyes"><g ${eyeK}>${eyes(expr, c)}</g></g></g>
-    <ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".7"/>
-    ${mouth(expr)}
+    <g class="pet-cheeks">${softCheeks(expr)}</g>
+    <g class="pet-mouth">${mouth(expr)}</g>
     <ellipse cx="43" cy="108" rx="10" ry="5" fill="${c.b2}"/><ellipse cx="77" cy="108" rx="10" ry="5" fill="${c.b2}"/>
     ${ag.extra ? ag.extra(sp, c, expr) : ''}${ag.chest ? ag.chest(c, expr, sp) : ''}
     ${o.form && FORM_ART[o.form] ? FORM_ART[o.form] : ''}
@@ -258,13 +268,13 @@ function creatureMarkup(cr, k) {
   const squash = sx !== 1 || sy !== 1 ? `translate(60 110) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-60 -110)` : '';
   const eyeK = ag.eye !== 1 ? `transform="translate(60 68) scale(${ag.eye}) translate(-60 -68)"` : '';
   const sick = expr === 'sick' ? `<path d="${d.shape || BODY}" fill="#7fc97a" opacity=".22"/><path d="M92 50 q4 6 0 9 q-4 -3 0 -9Z" fill="#8fd3ff"/>` : '';
-  const cheeks = d.cheeks === false ? '' : d.cheeks || `<ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".6"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#ff8fa8" opacity=".6"/>`;
-  return `${d.defs ? `<defs>${d.defs}</defs>` : ''}${glow}${d.aura || ''}${tl.back}<ellipse cx="60" cy="112" rx="${Math.round((d.shadowRx || 36) * 1.14)}" ry="7.5" fill="#000" opacity=".06"/><ellipse cx="60" cy="111.6" rx="${Math.round((d.shadowRx || 36) * .8)}" ry="5" fill="#000" opacity=".12"/>
+  const cheeks = d.cheeks === false ? '' : d.cheeks || softCheeks(expr);
+  return `${d.defs ? `<defs>${d.defs}</defs>` : ''}${glow}${d.aura || ''}${tl.back}<g class="pet-shadow"><ellipse cx="60" cy="112" rx="${Math.round((d.shadowRx || 36) * 1.14)}" ry="7.5" fill="#000" opacity=".06"/><ellipse cx="60" cy="111.6" rx="${Math.round((d.shadowRx || 36) * .8)}" ry="5" fill="#000" opacity=".12"/></g>
   <g class="breathe"><g transform="${squash}">
     ${d.back || ''}${d.body || ''}${d.front || ''}
     ${blot}${sick}
     <g class="gaze"><g class="eyes"><g ${eyeK}>${d.eyes != null ? d.eyes : eyes(expr, c)}</g></g></g>
-    ${cheeks}${d.nose || ''}${d.mouth != null ? d.mouth : mouth(expr)}
+    <g class="pet-cheeks">${cheeks}</g>${d.nose || ''}<g class="pet-mouth">${d.mouth != null ? d.mouth : mouth(expr)}</g>
     ${d.limbs || ''}
     ${lift(ag.extra && !(ag === AGES.adolescente && cr.noTuft) ? ag.extra(sp, c, expr) : '')}${ag.chest ? ag.chest(c, expr, sp) : ''}
     ${o.form && FORM_ART[o.form] ? FORM_ART[o.form] : ''}
@@ -562,7 +572,8 @@ const fogBand = (y, h, op, dur, delay) => `<g class="ss-fog" style="animation-du
 const FOG_DEF = `<linearGradient id="ssFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
 
 // ---------- la stanza (viewBox 0 0 390 560, pavimento a y=430, finestra 40..180 × 80..220) ----------
-const WIN_STARS = [[60, 100], [92, 130], [130, 96], [150, 150], [72, 170], [112, 180], [146, 122]];
+// Libera il vetro in alto a sinistra per la costellazione segreta.
+const WIN_STARS = [[163, 123], [62, 200], [130, 96], [150, 150], [72, 170], [112, 180], [146, 122]];
 const HILL = { spring: ['#b8ddaa', '#9bd38a'], summer: ['#a6dc94', '#7fd16a'], autumn: ['#ecc48c', '#e0a458'], winter: ['#d3dee4', '#c5d6c2'] };
 function miniTree(x, y, season, snow, ph) {
   const bark = tone('#8a5a3c', ph);
@@ -588,7 +599,7 @@ const FROST_CORNER = `<circle r="34" fill="url(#ssFrostG)"/>`
   + `<g fill="#fff"><circle cx="24" cy="18" r=".9"/><circle cx="17" cy="29" r=".8"/><circle cx="29" cy="6" r=".7"/></g>`;
 function frostSvg(k) {
   if (!(k > 0.05)) return '';
-  const corner = (x, y, sx, sy, s) => `<g transform="translate(${x} ${y}) scale(${n2(sx * s)} ${n2(sy * s)})">${FROST_CORNER}</g>`;
+  const corner = (x, y, sx, sy, s) => `<use href="#ssFrostCorner" transform="translate(${x} ${y}) scale(${n2(sx * s)} ${n2(sy * s)})"/>`;
   return `<g opacity="${n2(0.5 + 0.5 * k)}">${corner(40, 80, 1, 1, 0.45 + 0.6 * k)}${corner(180, 80, -1, 1, 0.4 + 0.55 * k)}${corner(40, 220, 1, -1, 0.55 + 0.75 * k)}${corner(180, 220, -1, -1, 0.55 + 0.75 * k)}</g>`;
 }
 const GLASS_DROPS = [[52, 92], [66, 118], [84, 98], [96, 136], [58, 160], [74, 188], [92, 174], [122, 92], [138, 116], [160, 102], [170, 132], [128, 168], [150, 184], [166, 200], [104, 206], [48, 206]];
@@ -641,23 +652,37 @@ function windowView(now, se) {
   if (wet || env.puddles > 0.7) v += glassDrops(wet);
   return v;
 }
+const directSun = (ph, env) => ph.sun && (!env.wk || env.wk === 'clear'
+  || (env.wk === 'cloudy' && (env.code === 1 || env.code === 2)));
 // La luce del sole sul pavimento: i quattro vetri della finestra, che si spostano col sole.
 function sunPatch(ph, env, season) {
-  if (!ph.sun || !(!env.wk || env.wk === 'clear' || (env.wk === 'cloudy' && (env.code === 1 || env.code === 2)))) return '';
+  if (!directSun(ph, env)) return '';
   const low = lowSun(ph);
   const op = (season === 'summer' ? 0.22 : season === 'winter' ? 0.13 : 0.17) * (env.wk === 'cloudy' ? 0.55 : 1) * (low ? 0.8 : 1);
   const sk = (0.5 - sunK(ph)) * 150, top = 446, bot = 522, mid = 482;
   const X = (x, y) => n1(110 + (x - 110) * (1 + (y - top) / 260) + sk * (y - top) / (bot - top));
   const quad = (xa, xb, ya, yb) => `M${X(xa, ya)} ${ya}L${X(xb, ya)} ${ya}L${X(xb, yb)} ${yb}L${X(xa, yb)} ${yb}Z`;
-  return `<path d="${quad(44, 107, top, mid - 4) + quad(113, 176, top, mid - 4) + quad(44, 107, mid + 4, bot) + quad(113, 176, mid + 4, bot)}" fill="${low ? '#ffd59a' : '#fff6d6'}" opacity="${n2(op)}"/>`;
+  return `<ellipse cx="${X(110, mid)}" cy="484" rx="142" ry="55" fill="url(#lampG)" opacity="${n2(op * 1.6)}"/>`
+    + `<path d="${quad(44, 107, top, mid - 4) + quad(113, 176, top, mid - 4) + quad(44, 107, mid + 4, bot) + quad(113, 176, mid + 4, bot)}" fill="${low ? '#ffd59a' : '#fff6d6'}" opacity="${n2(op)}"/>`;
 }
 const ROOM_DEFS = `<linearGradient id="ssWallShade" x1="0" y1="0" x2="0" y2="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${INK}" stop-opacity=".09"/><stop offset=".3" stop-color="${INK}" stop-opacity="0"/><stop offset=".82" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".08"/></linearGradient>`
-  + `<linearGradient id="ssWallSide" x1="0" y1="0" x2="390" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${INK}" stop-opacity=".08"/><stop offset=".12" stop-color="${INK}" stop-opacity="0"/><stop offset=".88" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".08"/></linearGradient>`
-  + `<linearGradient id="ssFloorShade" x1="0" y1="430" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${INK}" stop-opacity=".2"/><stop offset=".2" stop-color="${INK}" stop-opacity=".04"/><stop offset=".7" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".09"/></linearGradient>`
-  + `<radialGradient id="ssWinGlow" cx="110" cy="150" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+  + `<linearGradient id="ssWallSide" x1="0" y1="0" x2="390" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${INK}" stop-opacity=".08"/><stop offset=".12" stop-color="${INK}" stop-opacity="0"/><stop offset=".88" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".12"/></linearGradient>`
+  + `<linearGradient id="ssFloorShade" x1="0" y1="430" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${INK}" stop-opacity=".2"/><stop offset=".2" stop-color="${INK}" stop-opacity=".04"/><stop offset=".7" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".12"/></linearGradient>`
+  + `<radialGradient id="ssWinGlow" cx="110" cy="150" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
   + `<radialGradient id="ssFrostG"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#f4faff" stop-opacity=".45"/><stop offset="1" stop-color="#f4faff" stop-opacity="0"/></radialGradient>`
-  + `<radialGradient id="ssWinWarm" cx="110" cy="150" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>` + FOG_DEF;
+  + `<g id="ssFrostCorner">${FROST_CORNER}</g>`
+  + `<radialGradient id="ssWinWarm" cx="110" cy="150" r="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>`
+  + `<linearGradient id="nidoWallGlow" x1="0" y1="0" x2="390" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#fff9e9" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#a95069" stop-opacity=".12"/></linearGradient>`
+  + `<linearGradient id="nidoFloorGlow" x1="0" y1="430" x2="390" y2="560" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8e8" stop-opacity=".3"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#93566a" stop-opacity=".13"/></linearGradient>`
+  + `<radialGradient id="rlw"><stop stop-color="#ffb35c" stop-opacity=".38"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>`
+  + `<radialGradient id="rlp"><stop stop-color="#ffe6aa" stop-opacity=".38"/><stop offset="1" stop-color="#ffe6aa" stop-opacity="0"/></radialGradient>`
+  + FOG_DEF;
 const LIGHT_OF = { clear: 1, fog: 0.45, rain: 0.35, storm: 0.2, snow: 0.7 };
+// [punto luce rispetto all'ancora, raggio sulla parete, raggio sul pavimento].
+const ROOM_LIGHTS = {
+  lampada_stelo: [0, -184, 145, 105], lampada_fungo: [0, -34, 86, 82],
+  luna: [-6, 0, 100, 58], lanterna_lucciole: [0, -34, 88, 85],
+};
 
 // opt: { tz (il fuso della coppia, s.tz; senza, l'ora del telefono), weather, env, home, hide, nudge }
 export function roomMarkup(now, opt = {}) {
@@ -680,25 +705,43 @@ export function roomMarkup(now, opt = {}) {
   const light = (night ? 0 : ph.kind === 'day' ? 1 : 0.6) * (LIGHT_OF[env.wk] ?? (env.wk === 'cloudy' ? (env.code === 3 ? 0.5 : 0.8) : 1))
     * (season === 'summer' ? 1 : season === 'winter' ? 0.75 : 0.9);
   const glowWin = light > 0.05 ? `<rect width="390" height="430" fill="url(#${lowSun(ph) ? 'ssWinWarm' : 'ssWinGlow'})" opacity="${n2(light)}"/>` : '';
-  const warm = lampOn ? `<path d="M0 0H390V560H0ZM40 80V220H180V80Z" fill-rule="evenodd" fill="#ffb35c" opacity="${season === 'winter' ? 0.1 : 0.07}"/>` : '';
-  return `<defs>
+  const emitters = lampOn ? [...L.wall, ...L.floor].flatMap(it => {
+    const d = ROOM_LIGHTS[it.id];
+    return d ? [{ x: it.x + (nudge[it.uid] || 0) + d[0], y: it.y + d[1], floorY: Math.max(448, Math.min(490, it.y + 22)), wallR: d[2], floorR: d[3] }] : [];
+  }) : [];
+  const lampWall = emitters.map(e => `<circle cx="${e.x}" cy="${e.y}" r="${e.wallR}" fill="url(#rlw)" opacity="${night ? '.9' : '.6'}"/>`).join('');
+  const lampFloor = emitters.map(e => `<ellipse cx="${e.x}" cy="${e.floorY}" rx="${e.floorR}" ry="${Math.round(e.floorR * .38)}" fill="url(#rlp)" opacity="${night ? '.9' : '.6'}"/>`).join('');
+  const castShadows = light > .2 && directSun(ph, env) ? `<g fill="${INK}" opacity="${n2(light * .11)}">${L.floor.map(it => {
+    const box = HOME_ITEMS[it.id]?.box || [-20, -40, 20, 4];
+    const width = box[2] - box[0], x = it.x + (nudge[it.uid] || 0), y = it.y + Math.min(8, box[3]) * .6 + 4;
+    const reach = Math.min(80, -box[1] * (lowSun(ph) ? .42 : .26)) * (1 - 2 * sunK(ph));
+    return `<ellipse cx="${n1(x + reach)}" cy="${n1(y)}" rx="${n1(Math.min(70, width * .33 + Math.abs(reach) * .22))}" ry="${n1(Math.max(3, Math.min(9, width * .09)))}"/>`;
+  }).join('')}</g>` : '';
+  const ambient = night ? '<rect width="390" height="560" fill="#302946" opacity=".1"/>'
+    : ph.kind === 'dusk' ? '<rect width="390" height="560" fill="#54344c" opacity=".025"/>' : '';
+  const svg = `<defs>
       <linearGradient id="skyG-${idOf(sky.join(''))}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".55" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient>
       <clipPath id="winClip"><rect x="40" y="80" width="140" height="140" rx="10"/></clipPath>
       <radialGradient id="lampG"><stop offset="0" stop-color="#ffd68a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/></radialGradient>
       ${ROOM_DEFS}
     </defs>
     ${wallMarkup(home.wall)}
-    <rect width="390" height="430" fill="url(#ssWallShade)"/><rect width="390" height="430" fill="url(#ssWallSide)"/>${glowWin}
+    <rect width="390" height="430" fill="url(#ssWallShade)"/><rect width="390" height="430" fill="url(#ssWallSide)"/><rect width="390" height="430" fill="url(#nidoWallGlow)"/>${glowWin}
+    <path d="M0 26H390M0 272H390" fill="none" stroke="#fff" stroke-width="2" opacity=".26"/>
+    <path d="M0 278H390" fill="none" stroke="${INK}" stroke-width="2" opacity=".08"/>
     <rect x="39" y="84" width="148" height="148" rx="12" fill="${INK}" opacity=".08"/>
     <g clip-path="url(#winClip)">${windowView(now, se)}</g>
-    <rect x="40" y="80" width="140" height="140" rx="10" fill="none" stroke="#fff" stroke-width="8"/>
+    <rect x="37" y="78" width="146" height="145" rx="12" fill="none" stroke="${INK}" stroke-width="3" opacity=".12"/>
+    <rect x="40" y="80" width="140" height="140" rx="10" fill="none" stroke="#fffaf0" stroke-width="8"/>
     <rect x="44.5" y="84.5" width="131" height="131" rx="6" fill="none" stroke="#eadfe7" stroke-width="1.2"/>
-    <path d="M110 80V220M40 150H180" stroke="#fff" stroke-width="6"/><path d="M45 154H176M114 85V215" stroke="${INK}" stroke-width="1.2" opacity=".08"/>
-    <rect x="30" y="218" width="160" height="10" rx="5" fill="#fff"/><rect x="33" y="227" width="154" height="6" rx="3" fill="${INK}" opacity=".08"/>${decor}
+    <path d="M110 80V220M40 150H180" stroke="#fffaf0" stroke-width="7"/><path d="M45 154H176M114 85V215" stroke="${INK}" stroke-width="1.2" opacity=".12"/>
+    <path d="M54 91V139M54 160V206" stroke="#fff" stroke-width="2.5" opacity=".28"/>
+    <rect x="30" y="218" width="160" height="10" rx="5" fill="#fffaf0"/><path d="M35 220H185" stroke="#fff" stroke-width="1.5" opacity=".8"/><rect x="33" y="227" width="154" height="6" rx="3" fill="${INK}" opacity=".12"/>${decor}${lampWall}
     ${put(L.window)}${put(L.wall)}
     ${floorMarkup(home.floor)}
-    <rect y="430" width="390" height="130" fill="url(#ssFloorShade)"/>${light > 0.3 ? `<ellipse cx="110" cy="458" rx="96" ry="12" fill="#fff" opacity="${n2(0.1 * light)}"/>` : ''}
-    ${put(L.rug)}${sunPatch(ph, env, season)}${put(L.floor)}${warm}`;
+    <rect y="430" width="390" height="130" fill="url(#ssFloorShade)"/><rect y="430" width="390" height="130" fill="url(#nidoFloorGlow)"/>${light > 0.3 ? `<ellipse cx="110" cy="458" rx="96" ry="12" fill="#fff" opacity="${n2(0.1 * light)}"/>` : ''}
+    ${put(L.rug)}${sunPatch(ph, env, season)}${castShadows}${put(L.floor)}${ambient}${lampFloor}`;
+  return svg.replace(/>\s+</g, '><');
 }
 
 // ---------- il cortile (tappa 22): stesso cielo della finestra, ma grande ----------
@@ -720,8 +763,12 @@ function cloudsSvg(n, tint, op) {
 function yardTree(season, env, windy) {
   const snow = env.snow || 0;
   const trunk = `<ellipse cx="108" cy="443" rx="40" ry="6" fill="#000" opacity=".1"/><path d="M84 442 Q94 384 92 304 Q90 244 98 176 L118 176 Q112 248 116 304 Q118 384 132 442Z" fill="#9a6a45"/>
+    <path d="M91 435Q100 357 99 301Q98 229 102 186" stroke="#d5a176" stroke-width="3" opacity=".45" fill="none" stroke-linecap="round"/>
     <path d="M104 190 Q108 260 110 330" stroke="#7a4e30" stroke-width="3" fill="none" opacity=".4" stroke-linecap="round"/><path d="M98 360q4 10 2 22M120 300q-3 8 -1 16" stroke="#7a4e30" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
+    <path d="M94 438q-7 5 -17 5M121 438q8 6 19 5" stroke="#805234" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+    <path d="M101 326q3 -5 7 -1q1 7 -4 9q-5 0 -3 -8zM110 276q2 -3 5 -1q2 5 -2 6q-4 0 -3 -5z" fill="#754b31" opacity=".52"/>
     <path d="M110 236 Q160 220 216 228 L216 238 Q160 232 114 250Z" fill="#9a6a45"/>
+    <path d="M126 238Q168 224 207 231" stroke="#d7a77b" stroke-width="2.5" fill="none" opacity=".45"/>
     <path d="M96 196 Q70 170 54 150 M114 186 Q134 150 150 128 M104 182 Q104 140 110 104" stroke="#9a6a45" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   const L = LEAVES[season];
   const cap = (k) => (snow > 0.05 ? `<g fill="#fff" opacity="${n2(0.55 + 0.45 * snow)}">${k}</g>` : '');
@@ -736,7 +783,7 @@ function yardTree(season, env, windy) {
   return trunk + `<g class="${windy ? 'ss-windy' : 'yd-leaves'}"><circle cx="108" cy="128" r="58" fill="${L[1]}"/><circle cx="58" cy="164" r="40" fill="${L[0]}"/><circle cx="164" cy="150" r="42" fill="${L[2]}"/>
     <circle cx="112" cy="84" r="40" fill="${L[0]}"/><circle cx="80" cy="110" r="30" fill="${L[2]}"/><circle cx="140" cy="182" r="26" fill="${L[1]}"/>
     <path d="M60 190 Q108 214 170 186" stroke="#000" stroke-width="10" fill="none" opacity=".05" stroke-linecap="round"/>
-    <path d="M70 96 Q90 70 116 66" stroke="#fff" stroke-width="5" fill="none" opacity=".3" stroke-linecap="round"/>${fl}
+    <path d="M70 96 Q90 70 116 66M153 122q18 5 25 19" stroke="#fff" stroke-width="5" fill="none" opacity=".27" stroke-linecap="round"/>${fl}
     ${cap(`<ellipse cx="112" cy="48" rx="30" ry="${n1(3 + 5 * snow)}"/><ellipse cx="58" cy="127" rx="24" ry="${n1(2 + 4 * snow)}"/><ellipse cx="164" cy="111" rx="26" ry="${n1(2 + 4 * snow)}"/>`)}</g>`;
 }
 function yardHouse(night, lampOn, env, smoky) {
@@ -745,12 +792,16 @@ function yardHouse(night, lampOn, env, smoky) {
     <rect x="-20" y="148" width="86" height="296" fill="#ffe0cc"/><rect x="-20" y="148" width="86" height="296" fill="url(#ssHouseShade)"/>
     <path d="M66 148 V444" stroke="#f0c4a8" stroke-width="4"/>
     <path d="M-20 152 L70 152 L70 136 L-20 120Z" fill="#e07a5f"/><path d="M-20 136 L70 146" stroke="#c96a50" stroke-width="2"/><path d="M-20 152H70" stroke="#c96a50" stroke-width="3" opacity=".5"/>
+    <path d="M-9 127l6 17M13 131l5 16M36 135l4 14M58 139l2 9" stroke="#f8b18d" stroke-width="2" opacity=".7"/>
     ${snow > 0.05 ? `<path d="M-20 ${n1(120 - 5 * snow)} L70 ${n1(136 - 5 * snow)} L70 139 L-20 123Z" fill="#fff"/>${snow > 0.4 && env.temp !== null && env.temp <= 1 ? '<path d="M8 152l2 6l2 -6M30 152l2 8l2 -8M52 152l2 5l2 -5" fill="#e8f6ff"/>' : ''}` : ''}
     <rect x="14" y="196" width="40" height="52" rx="6" fill="${win}" stroke="#fff" stroke-width="5"/><path d="M34 196 V248 M14 222 H54" stroke="#fff" stroke-width="3"/>
     ${night ? '' : '<path d="M20 200l10 0l-12 18v-10z" fill="#fff" opacity=".35"/>'}
     <rect x="10" y="246" width="48" height="7" rx="3" fill="#fff"/>${snow > 0.15 ? `<rect x="11" y="${n1(244 - 2 * snow)}" width="46" height="${n1(2 + 2 * snow)}" rx="1.5" fill="#fff"/>` : ''}
+    <path d="M18 250h32l-3 15H21Z" fill="#c97763" stroke="#9f6259" stroke-width="1.5"/><path d="M22 254h24" stroke="#f4ab8d" stroke-width="1.2"/>
+    ${snow > 0.4 ? '<path d="M18 252q16 -5 32 0" stroke="#fff" stroke-width="3" fill="none"/>' : '<path d="M25 250q-6 -8 -2 -12q7 1 5 12M31 250q-2 -10 3 -14q6 5 1 14M39 250q-2 -9 5 -11q3 7 -2 11" fill="#6b9c68"/><circle cx="28" cy="244" r="3" fill="#f2a4b4"/><circle cx="38" cy="242" r="3" fill="#ffd394"/>'}
     <path d="M16 436 V352 Q16 326 38 326 Q60 326 60 352 V436Z" fill="#c98a5a" stroke="#a8744a" stroke-width="3"/>
     <path d="M26 360 Q26 338 38 338 Q50 338 50 360Z" fill="${win}" opacity=".9"/><circle cx="52" cy="392" r="3.4" fill="#ffc23d"/>
+    <path d="M38 385c-8 -8 -13 2 0 11c13 -9 8 -19 0 -11z" fill="#e7ae9f" opacity=".75"/>
     <rect x="6" y="434" width="64" height="9" rx="4" fill="#e3dad0"/><rect x="-20" y="443" width="92" height="5" fill="#000" opacity=".06"/>
     ${night ? '<ellipse cx="40" cy="452" rx="58" ry="9" fill="#ffd68a" opacity=".2"/>' : ''}
     ${glow(66, 322, 46, lampOn)}<rect x="62" y="306" width="9" height="14" rx="3" fill="${lampOn ? '#ffe08a' : '#fff6d6'}" stroke="#a8744a" stroke-width="2"/>`;
@@ -889,6 +940,7 @@ export function yardMarkup(now, opt = {}) {
       + capC([[90, 356, 24], [180, 352, 26], [270, 354, 24], [356, 350, 26]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${n1(y - r * 0.5)}" rx="${n1(r * 0.8)}" ry="${n1(2 + 5 * snow)}"/>`).join(''));
   const bark = tone('#9a6a45', ph);
   const far = `<g>${[[250, 300], [330, 292]].map(([x, y]) => `<rect x="${x - 4}" y="${y}" width="8" height="40" fill="${bark}"/>${L ? `<circle cx="${x}" cy="${y - 8}" r="26" fill="${leafC[1]}"/><circle cx="${x - 12}" cy="${y + 4}" r="16" fill="${leafC[0]}"/>` : `<path d="M${x} ${y + 6} l-14 -22 M${x} ${y + 2} l12 -24" stroke="${bark}" stroke-width="3" fill="none"/>`}`).join('')}</g>`
+    + `<g opacity=".75"><path d="M277 320v-24h25v24" fill="${tone('#f6dec2', ph)}"/><path d="M273 298l17 -13l16 13z" fill="${tone('#d88773', ph)}"/><rect x="284" y="302" width="7" height="8" rx="1" fill="${night ? '#ffe4a3' : '#cce1e3'}"/><path d="M275 320h29" stroke="${tone('#b99383', ph)}" stroke-width="2"/></g>`
     + capC(L ? `<ellipse cx="250" cy="270" rx="18" ry="${n1(2 + 3 * snow)}"/><ellipse cx="330" cy="262" rx="18" ry="${n1(2 + 3 * snow)}"/>` : '');
   // la vita della stagione: farfalle e petali di giorno in primavera, lucciole la sera d'estate, foglie d'autunno
   let life = '';
@@ -974,10 +1026,13 @@ export function wallMarkup(id) {
   else if (id === 'cielo') pat = `<g fill="#fff" opacity=".85">${grid(88, 70, (x, y) => `<ellipse cx="${x}" cy="${y + 34}" rx="14" ry="6"/><ellipse cx="${x + 8}" cy="${y + 30}" rx="9" ry="6"/>`)}</g>`;
   else if (id === 'lilla') pat = `<g fill="#dccbff">${grid(44, 40, (x, y, j) => star4(x, y + 20, j % 2 ? 5 : 7))}</g>`;
   else if (id === 'limone') pat = `<g fill="#ffe9a6" opacity=".7">${Array.from({ length: 13 }, (_, i) => `<rect x="${i * 32}" y="0" width="16" height="300"/>`).join('')}${Array.from({ length: 10 }, (_, i) => `<rect x="0" y="${i * 32}" width="390" height="16"/>`).join('')}</g>`;
-  else pat = `<g opacity=".5" fill="#ffd0da">${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 46 + 8}" y="0" width="20" height="300"/>`).join('')}</g>`;
+  else pat = `<g opacity=".45" fill="#fff5ef">${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 46 + 8}" width="20" height="300"/>`).join('')}</g>`;
   return `<rect width="390" height="560" fill="${w.bg}"/>${pat}
     <rect y="300" width="390" height="130" fill="${w.low}"/>
-    <rect y="296" width="390" height="8" fill="${w.rail}"/><rect y="296" width="390" height="2" fill="#fff" opacity=".35"/><rect y="304" width="390" height="6" fill="#2b1838" opacity=".05"/>`;
+    <g fill="none" stroke="#fffaf4" stroke-width="1.7" opacity=".35">${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 42 + 7} 310v112"/>`).join('')}</g>
+    <g fill="none" stroke="#fffaf4" stroke-width="1.7" opacity=".24">${[14, 108, 202, 296].map(x => `<rect x="${x}" y="319" width="78" height="91" rx="8"/>`).join('')}</g>
+    <path d="M0 416H390" stroke="${INK}" stroke-width="2" opacity=".08"/>
+    <rect y="294" width="390" height="9" fill="${w.rail}"/><rect y="294" width="390" height="2" fill="#fff" opacity=".62"/><rect y="303" width="390" height="7" fill="${INK}" opacity=".06"/>`;
 }
 
 export function floorMarkup(id) {
@@ -995,9 +1050,12 @@ export function floorMarkup(id) {
     for (let r = 0; r < 5; r++) for (let c = -1; c < 9; c++) t += `<rect x="${c * 48 + (r % 2 ? 24 : 0) + 2}" y="${432 + r * 26}" width="44" height="22" rx="3"/>`;
     return `<rect y="430" width="390" height="130" fill="#c9764a"/><g fill="#e3925f">${t}</g><rect y="428" width="390" height="5" fill="#b0603a"/>`;
   }
-  return `<rect y="430" width="390" height="130" fill="#f1c59b"/>
-    <g stroke="#dca577" stroke-width="2">${[460, 495, 530].map(y => `<path d="M0 ${y} H390"/>`).join('')}</g>
-    <rect y="428" width="390" height="5" fill="#dca577"/>`;
+  return `<rect y="430" width="390" height="130" fill="#edc7a6"/>
+    <g fill="none" stroke="#d5a77e" stroke-width="1.7" opacity=".75">${[461, 497, 534].map(y => `<path d="M0 ${y} H390"/>`).join('')}
+      <path d="M76 430L38 461M208 430L192 461M337 430L354 461M38 461L0 497M192 461L171 497M354 461L390 497M86 497L64 534M266 497L283 534"/></g>
+    <g fill="none" stroke="#bd906f" stroke-width="1.1" opacity=".28"><path d="M21 448q11 -2 22 0M289 451q15 -3 26 0M313 518q14 -2 26 1M63 546q16 -2 31 0"/><ellipse cx="55" cy="480" rx="8" ry="2.3"/><ellipse cx="338" cy="542" rx="6" ry="2"/></g>
+    <g fill="none" stroke="#fff6e8" stroke-width="1" opacity=".44">${[464, 500, 537].map(y => `<path d="M0 ${y}H390"/>`).join('')}</g>
+    <rect y="426" width="390" height="7" fill="#dca987"/><path d="M0 426H390" stroke="#fff6e8" stroke-width="2" opacity=".68"/>`;
 }
 
 // ---------- i mobili (ogni disegno è centrato sulla sua ancora: piedi per il pavimento, centro per il muro) ----------
@@ -1018,7 +1076,12 @@ function curtains(main, dark, tie, extra) {
 }
 
 const ITEM_ART = {
-  cuccia: () => `<ellipse cx="0" cy="0" rx="58" ry="16" fill="#7a4fb8"/><rect x="-58" y="-32" width="116" height="34" rx="17" fill="#9b6bd6"/><ellipse cx="0" cy="-28" rx="46" ry="10" fill="#b48ae6"/>`,
+  cuccia: () => `${SH(57, 4)}<ellipse cx="0" cy="-2" rx="57" ry="15" fill="#7248a5" stroke="#593786" stroke-width="2"/>
+    <path d="M-57 -25Q-57 -42 -39 -43H39Q57 -42 57 -25V-9Q50 4 0 5Q-50 4 -57 -9Z" fill="#9364c4" stroke="#7045a2" stroke-width="2.3"/>
+    <path d="M-47 -29Q-47 -38 -36 -38H36Q47 -38 47 -29" fill="none" stroke="#c2a0e3" stroke-width="3" opacity=".8"/>
+    <ellipse cx="0" cy="-25" rx="45" ry="13" fill="#67429b"/><ellipse cx="0" cy="-27" rx="38" ry="8" fill="#ad80d4"/>
+    <path d="M-35 -22Q0 -13 35 -22" fill="none" stroke="#d7b6e9" stroke-width="2" opacity=".6"/>
+    <path d="M-49 -9Q0 3 49 -9" fill="none" stroke="#c397dc" stroke-width="2" opacity=".7"/>`,
   nuvola: () => `${SH(60, 12)}<rect x="-56" y="-14" width="112" height="26" rx="13" fill="#c9d3ff"/>
     <g fill="#eef1ff"><circle cx="-42" cy="-14" r="17"/><circle cx="-16" cy="-22" r="20"/><circle cx="14" cy="-22" r="20"/><circle cx="41" cy="-14" r="17"/></g>
     <ellipse cx="0" cy="-8" rx="50" ry="12" fill="#fff"/><ellipse cx="-34" cy="-14" rx="15" ry="7" fill="#ffd0da"/>
@@ -1037,13 +1100,22 @@ const ITEM_ART = {
     <rect x="-52" y="-24" width="104" height="30" rx="12" fill="#fff6e6"/><rect x="-52" y="-6" width="104" height="14" rx="6" fill="#e2b07a"/>
     <ellipse cx="0" cy="-22" rx="44" ry="9" fill="#ffe3e8"/><path transform="translate(0 -1)" d="${HEART}" fill="#ff8fa8"/>`,
 
-  tappeto_rosa: () => `<ellipse cx="0" cy="0" rx="130" ry="26" fill="#ff8fa8"/><ellipse cx="0" cy="0" rx="108" ry="18" fill="none" stroke="#ffc7d4" stroke-width="3"/>`,
+  tappeto_rosa: () => `<ellipse cy="4" rx="132" ry="27" fill="#80455a" opacity=".12"/>
+    <ellipse rx="130" ry="26" fill="#f28eab" stroke="#dc7295" stroke-width="2"/>
+    <ellipse rx="116" ry="21" fill="none" stroke="#ffe2d6" stroke-width="2" opacity=".8"/>
+    <ellipse rx="98" ry="16" fill="#f6a4b9" opacity=".7"/>
+    <ellipse rx="81" ry="13" fill="none" stroke="#ffe6dc" stroke-width="1.5" opacity=".8"/>
+    <g fill="#ffe8df" opacity=".68"><circle cx="-103" cy="0" r="1.5"/><circle cx="103" cy="0" r="1.5"/><circle cy="-20" r="1.3"/><circle cy="20" r="1.3"/></g>`,
   tappeto_arcobaleno: () => `<ellipse rx="110" ry="24" fill="#ff7f9e"/><ellipse rx="92" ry="20" fill="#ffc23d"/><ellipse rx="74" ry="16" fill="#8fd67a"/><ellipse rx="56" ry="12" fill="#8fd0ff"/><ellipse rx="38" ry="8" fill="#b48ae6"/><ellipse rx="20" ry="4" fill="#fff" opacity=".7"/>`,
   tappeto_stella: () => `<g transform="scale(1 .34)"><path d="M0 -100 L26 -34 L94 -30 L42 14 L58 82 L0 44 L-58 82 L-42 14 L-94 -30 L-26 -34Z" fill="#ffd34d" stroke="#ffc23d" stroke-width="10" stroke-linejoin="round"/>
     <path d="M0 -50 L12 -16 L46 -14 L20 8 L28 40 L0 22 L-28 40 L-20 8 L-46 -14 L-12 -16Z" fill="#fff1a8"/></g>`,
 
-  lampada_stelo: (c) => `<ellipse cx="0" cy="0" rx="14" ry="4" fill="#a8744a"/><rect x="-3" y="-186" width="6" height="186" fill="#c98a5a"/><path d="M-25 -186 h50 l-10 -34 h-30z" fill="${c.lampOn ? '#ffd68a' : '#ffe9c4'}"/>
-      ${glow(0, -174, 110, c.lampOn)}`,
+  lampada_stelo: (c) => `${SH(18)}<ellipse cx="0" cy="-1" rx="18" ry="5" fill="#ad7757" stroke="#8f5d47" stroke-width="1.5"/>
+    <rect x="-4" y="-188" width="8" height="185" rx="3" fill="#aa7455"/><path d="M-1 -183V-10" stroke="#e9bb84" stroke-width="2" opacity=".75"/>
+    <path d="M-26 -184L-17 -220Q0 -225 17 -220L26 -184Z" fill="${c.lampOn ? '#ffdb91' : '#ffe9c4'}" stroke="#b98b64" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-19 -214Q0 -218 19 -214" fill="none" stroke="#fff8dd" stroke-width="2.4" opacity=".8"/>
+    <path d="M-26 -184Q0 -178 26 -184" fill="none" stroke="#ad7957" stroke-width="2"/>
+    ${glow(0, -174, 110, c.lampOn)}`,
   lampada_fungo: (c) => `${SH(18)}<rect x="-6" y="-26" width="12" height="28" rx="5" fill="#fff6e6"/>
     <path d="M-23 -24 Q-23 -51 0 -51 Q23 -51 23 -24 Q0 -18 -23 -24Z" fill="${c.lampOn ? '#ff6f6f' : '#ff8a8a'}"/>
     <g fill="#fff"><circle cx="-10" cy="-36" r="3.6"/><circle cx="6" cy="-43" r="3"/><circle cx="13" cy="-31" r="2.5"/></g>${glow(0, -32, 64, c.lampOn)}`,
@@ -1312,7 +1384,13 @@ export const poopMarkup = `<ellipse cx="0" cy="2" rx="16" ry="4" fill="#000" opa
   <path d="M-6 -10 q6 2 12 0" stroke="#7a4e30" stroke-width="2" fill="none"/>
   <circle cx="-4" cy="-4" r="1.8" fill="${INK}"/><circle cx="5" cy="-4" r="1.8" fill="${INK}"/>`;
 
-export const ballMarkup = `<circle r="13" fill="#ff5a7a"/><path d="M-13 0 A13 13 0 0 0 13 0" fill="#fff" opacity=".92"/><circle r="13" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+export const ballMarkup = `<circle r="13" fill="#e9577a"/>
+  <path d="M-12.8 1Q0 -2 12.8 1A13 13 0 0 1 -12.8 1Z" fill="#fff7ed"/>
+  <path d="M-12.5 1Q0 -2 12.5 1" fill="none" stroke="#b94a69" stroke-width="1.7"/>
+  <path d="M-9 -7Q-5 -11 0 -11" fill="none" stroke="#ffc4d2" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="-5.3" cy="-5.5" rx="3.2" ry="1.7" transform="rotate(-30 -5.3 -5.5)" fill="#fff" opacity=".85"/>
+  <path d="M-5 10Q1 12 6 8" fill="none" stroke="#e9d8d1" stroke-width="1.2" opacity=".8"/>
+  <circle r="13" fill="none" stroke="${INK}" stroke-width="2.2"/>`;
 
 export const heartPath = 'M0 6 C-10 -2 -7 -10 0 -5 C7 -10 10 -2 0 6Z';
 

@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dataDir = join(root, 'server', 'data');
 const dataFile = join(dataDir, 'nests.json');
 const port = Number(process.env.PORT) || 5173;
+const host = process.env.NIDO_HOST || '0.0.0.0';
 const DEV = process.env.NIDO_DEV !== '0';
 // I file dell'app, come su Cloudflare (tools/stamp.mjs): la pagina, sw.js, il manifest e le cartelle css, js, icons.
 const PUBLIC_FILES = ['index.html', 'sw.js', 'manifest.webmanifest'], PUBLIC_DIRS = ['css', 'js', 'icons'];
@@ -248,9 +249,9 @@ createServer(async (req, res) => {
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: 'Errore del server.' });
   }
-}).listen(port, '0.0.0.0', () => {
+}).listen(port, host, () => {
   console.log(`Nido è su http://localhost:${port}${DEV ? ' (strumenti di prova attivi)' : ''}`);
-  for (const list of Object.values(networkInterfaces())) {
+  if (host === '0.0.0.0') for (const list of Object.values(networkInterfaces())) {
     for (const ni of list || []) if (ni.family === 'IPv4' && !ni.internal) console.log(`Dall'iPhone (stessa Wi-Fi): http://${ni.address}:${port}`);
   }
 });

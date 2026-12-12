@@ -76,7 +76,7 @@ export default {
       + `<path d="M27 86 C34 96 50 99 66 93" stroke="${LINE}" stroke-width="7.6" fill="none" stroke-linecap="round"/><path d="M27 86 C34 96 50 99 66 93" stroke="${c.b1}" stroke-width="3.8" fill="none" stroke-linecap="round"/>`
       + `<path d="M93 86 C86 96 70 99 54 93" stroke="${LINE}" stroke-width="7.6" fill="none" stroke-linecap="round"/><path d="M93 86 C86 96 70 99 54 93" stroke="${light(c.b1, .15)}" stroke-width="3.8" fill="none" stroke-linecap="round"/>`
       + `<path d="M34 92.5 l1.6 -3 M40 95.5 l1.2 -3.2 M86 92.5 l-1.6 -3 M80 95.5 l-1.2 -3.2" stroke="${dark(c.b1, .3)}" stroke-width="1.1" stroke-linecap="round"/></g>`;
-    const feet = [42, 78].map(x => `<path d="${gear(x, 103.5, 7.5)}" fill="${brass.url}" stroke="${LINE}" stroke-width="${LW2}" stroke-linejoin="round"/><circle cx="${x}" cy="103.5" r="2.4" fill="${dark(c.spot, .35)}"/>`).join('');
+    const feet = [42, 78].map((x, i) => `<g class="pet-paw pet-paw-${i ? 'r' : 'l'} pet-gear"><path d="${gear(x, 103.5, 7.5)}" fill="${brass.url}" stroke="${LINE}" stroke-width="${LW2}" stroke-linejoin="round"/><circle cx="${x}" cy="103.5" r="2.4" fill="${dark(c.spot, .35)}"/></g>`).join('');
     const limbs = feet + arms;
     // allo scoccare della felicità suona: le righine dello squillo attorno alla corona
     const aura = puff ? `<g class="twinkle" stroke="${c.spot}" stroke-width="2.2" stroke-linecap="round"><path d="M44 12 l-6 -3 M43 19 l-7 1 M76 12 l6 -3 M77 19 l7 1"/></g>` : '';

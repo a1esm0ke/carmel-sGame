@@ -4,7 +4,7 @@
 // scarica in background la versione nuova tutta intera e la usa dalla volta dopo (js/app.js ricarica una volta al ritorno
 // nell'app). Mai file vecchi e nuovi mescolati. Sul PC (localhost) invece la rete prima, così ogni modifica si vede subito.
 // <stamp> scritto da tools/stamp.mjs prima di ogni pubblicazione: non toccare a mano
-const CACHE = 'nido-e82bb19bcc4c';
+const CACHE = 'nido-954b66438623';
 const FILES = [
   './',
   'manifest.webmanifest',

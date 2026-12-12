@@ -127,9 +127,13 @@ export default {
     const cheeks = `<g fill="#ff8fa8" opacity="${sleep ? .45 : .85}"><rect x="31" y="78.6" width="7" height="2.6" rx="1.3"/><rect x="82" y="78.6" width="7" height="2.6" rx="1.3"/></g>`;
 
     // ---- arti: stivaloni e braccia con gli spallacci (su se felice, giù se triste) ----
-    const boots = shape(BOOT, armor.url) + shape(mx(BOOT), armor.url) + `<path d="${SOLE} ${mx(SOLE)}" fill="${metal.url}"/>`
-      + `<path d="M32.3 106.3 L56.8 106.3 M63.2 106.3 L87.7 106.3" stroke="${LINE}" stroke-width="${LW2}"/>`
-      + `<path d="M41.5 101.6 L48.5 101.6 M78.5 101.6 L71.5 101.6" stroke="${led}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const boot = (s) => {
+      const m = (p) => s < 0 ? p : mx(p);
+      return `<g class="pet-paw pet-paw-${s < 0 ? 'l' : 'r'}">${shape(m(BOOT), armor.url)}<path d="${m(SOLE)}" fill="${metal.url}"/>`
+        + `<path d="${m('M32.3 106.3 L56.8 106.3')}" stroke="${LINE}" stroke-width="${LW2}"/>`
+        + `<path d="${m('M41.5 101.6 L48.5 101.6')}" stroke="${led}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    };
+    const boots = boot(-1) + boot(1);
     const arm = (s) => {
       const r = (puff ? 16 : lerp(0, -5, d)) * -s, px = s < 0 ? 28 : 92, sag = d * 2.5;
       const m = (p) => (s < 0 ? p : mx(p));

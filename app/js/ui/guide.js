@@ -18,8 +18,8 @@ import * as H from '../features/home.js';
 import { OPEN_LOCK } from './levels.js';
 
 const CSS = `
-.gd-card { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 5; background: #fff; border-radius: 20px;
-  padding: 12px 14px 12px; box-shadow: 0 6px 0 rgba(43,24,56,.14); border: 2px solid #ffe1e8; animation: gdin .35s ease-out; }
+.gd-card { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 5; background: linear-gradient(150deg, #fffdf6, #fff0e8); border-radius: 20px;
+  padding: 12px 14px 12px; box-shadow: 0 5px 0 #e7d0c8, 0 12px 22px rgba(58,30,51,.13); border: 1px solid #efdad0; animation: gdin .35s ease-out; }
 @keyframes gdin { from { transform: translateY(-14px); opacity: 0; } }
 .gd-card .gd-tag { display: inline-block; background: #ffc23d; color: #2b1838; border-radius: 99px; padding: 1px 9px; font: 800 12px Nunito, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
 .gd-card b { display: block; font: 600 19px/1.15 Fredoka, Nunito, sans-serif; margin: 6px 36px 2px 0; }
@@ -27,17 +27,17 @@ const CSS = `
 .gd-card .gd-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff6f8; font-size: 20px; line-height: 1; color: #6b5674; }
 .gd-card .gd-btns { display: flex; gap: 8px; }
 .gd-card .btn { min-height: 42px; padding: 0 16px; font-size: 15px; }
-#sheet[data-kind="diary"] .tabs { flex-wrap: wrap; overflow: visible; gap: 6px; }
-#sheet[data-kind="diary"] .tabs button { padding: 0 14px; min-height: 38px; }
+#sheet[data-kind="diary"] .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 7px; margin-right: 42px; }
+#sheet[data-kind="diary"] .tabs button { flex: none; padding: 0 14px; min-height: 38px; }
 .gd-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.gd-tile { border: 2px solid #efdbe3; background: #fff6f8; border-radius: 18px; padding: 10px 12px; display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 2px 10px; text-align: left; min-height: 70px; }
+.gd-tile { border: 1px solid #ead8d0; background: linear-gradient(140deg, #fffdf7, #fff0e9); box-shadow: 0 3px 0 #ead8d0; border-radius: 18px; padding: 11px 12px; display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 2px 10px; text-align: left; min-height: 73px; }
 .gd-tile svg { width: 38px; height: 38px; grid-row: span 2; }
 .gd-tile b { font: 600 17px/1.1 Fredoka, Nunito, sans-serif; }
 .gd-tile small { color: #6b5674; font-weight: 800; font-size: 14px; }
 .gd-tile:active { transform: scale(.97); }
 .gd-back { border: 0; background: #ffe1e8; border-radius: 99px; padding: 6px 14px 6px 10px; font-weight: 800; font-size: 15px; margin: 0 0 10px; min-height: 38px; }
 .gd-list { display: grid; gap: 8px; margin: 6px 0; }
-.gd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; background: #fff6f8; border-radius: 16px; padding: 9px 10px 9px 12px; }
+.gd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; background: #fff8f1; border: 1px solid #ecdad3; border-radius: 16px; padding: 9px 10px 9px 12px; }
 .gd-row b { font: 600 16px/1.15 Fredoka, Nunito, sans-serif; display: block; }
 .gd-row small { color: #6b5674; font-size: 13.5px; line-height: 1.3; display: block; }
 .gd-row .btn { min-height: 38px; padding: 0 13px; font-size: 14px; }

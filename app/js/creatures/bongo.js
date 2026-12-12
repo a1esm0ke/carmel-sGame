@@ -72,13 +72,17 @@ export default {
       + `<path d="M${f(x - 1.6)} ${f(y - 1.6)} v2.6 M${f(x + 1.6)} ${f(y - 1.4)} v2.6" stroke="${mix(c.bl, c.b2, .55)}" stroke-width="1.1" stroke-linecap="round"/>`;
     const arms = tube(armL, fur.url, 7.2) + tube(mx(ARM_REST), fur.url, 7.2)
       + banana + handSvg(...handL) + handSvg(120 - 45.4, 104.6);
+    const foot = (s) => {
+      const m = (p) => s < 0 ? p : mx(p);
+      return `<g class="pet-paw pet-paw-${s < 0 ? 'l' : 'r'}">${shape(m(FOOT), skin.url, { w: LW2 + .4 })}`
+        + `<path d="${m(TOES)}" stroke="${mix(c.bl, c.b2, .5)}" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>`;
+    };
 
     const body = shape(TORSO, fur.url)
       + shape(THIGH, fur.url) + shape(mx(THIGH), fur.url)
       + `<path d="${BELLY}" fill="${face.url}"/>`
       + shade(BODY_SHADE, '#2b1838', .1)
-      + shape(FOOT, skin.url, { w: LW2 + .4 }) + shape(mx(FOOT), skin.url, { w: LW2 + .4 })
-      + `<path d="${TOES} ${mx(TOES)}" stroke="${mix(c.bl, c.b2, .5)}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`
+      + foot(-1) + foot(1)
       + arms
       + shape(HEAD, fur.url)
       + `<path d="${MASK}" fill="${face.url}"/>`

@@ -85,7 +85,7 @@ function applyServer(j) {
     if (j.serverNow && j.serverNow < stateT) return; // già compreso in uno stato completo più nuovo
     Object.assign(s, j.patch);
     if (j.serverNow) serverOffset = j.serverNow - Date.now();
-    if (j.presence) presence = presenceFrom(j.presence);
+    if (j.presence) { presence = presenceFrom(j.presence); syncBallPartner(); }
     if (typeof j.rev === 'number') knownRev = j.rev;
     wake();
     return;
@@ -99,7 +99,7 @@ function applyServer(j) {
   const prev = s && s.phase;
   s = j.state;
   serverOffset = j.serverNow - Date.now();
-  if (j.presence) presence = presenceFrom(j.presence);
+  if (j.presence) { presence = presenceFrom(j.presence); syncBallPartner(); }
   devMode = !!j.dev;
   isProva = !!j.prova;
   document.documentElement.classList.toggle('prova', isProva);
@@ -357,6 +357,8 @@ const bedSpot = () => {
 };
 const view = {
   x: 195, tx: 195, speed: 80, mode: 'idle',
+  walkVelocity: 0, walkManaged: false, walkLastX: 195, face: 'right',
+  gazeX: 0, gazeY: 0,
   anim: null, animUntil: 0, say: null, sayUntil: 0,
   look: null, lookUntil: 0, nextIdle: 0, nextBlink: 0, nextZ: 0, nextSpark: 0,
   ball: null, bowl: null, scrubbed: 0, scrubAmount: 0, scrubbing: false, lastScrub: null,
@@ -369,6 +371,19 @@ const view = {
 };
 const svg = $('scene');
 const G = { room: $('room'), items: $('items'), pet: $('petG'), fx: $('fx'), dark: $('dark'), fx2: $('fx2') };
+// In modalità Palla il secondo telefono ha un bersaglio esplicito, senza sottrarre tocchi alla scena.
+const ballPartnerBtn = document.createElement('button');
+ballPartnerBtn.type = 'button';
+ballPartnerBtn.id = 'ballPartner';
+ballPartnerBtn.hidden = true;
+ballPartnerBtn.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20)">${A.ballMarkup}</g></svg><span class="to-who"><small>All’altro</small><b></b></span><span class="to-arrow" aria-hidden="true">›</span>`;
+$('stage').appendChild(ballPartnerBtn);
+ballPartnerBtn.addEventListener('click', () => {
+  const pid = partnerId();
+  if (view.mode === 'play' && pid && presence.includes(pid)) tossBall(pid);
+});
+const reducePetMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let petLandTimer = 0;
 
 // Stato del ciclo dei fotogrammi (vedi "ciclo principale" in fondo): qui in alto perché say(), walkTo()… lo svegliano.
 const IDLE_MS = 200;               // a riposo: un fotogramma ogni 200 ms (5 al secondo)
@@ -396,7 +411,8 @@ function screenPoint(x, y) {
   return { x: r.x - box.left, y: r.y - box.top };
 }
 
-function petScale(t) { return S.sizeOf(s, t) * 1.3; }
+// La creatura è il soggetto della scena: resta leggibile anche nei primi giorni.
+function petScale(t) { return S.sizeOf(s, t) * 1.8; }
 function petBase() {
   if (!s || !s.pet) return FLOOR;
   if (s.pet.asleep) return s.pet.sleptOnFloor ? FLOOR : bedSpot().y;
@@ -582,18 +598,45 @@ function drawPet(t, dt) {
     }
     return;
   }
-  if (s.phase !== 'pet' || s.pet.away) { if (view.petKey !== 'none') { view.petKey = 'none'; G.pet.innerHTML = ''; } return; }
+  if (s.phase !== 'pet' || s.pet.away) {
+    view.walkVelocity = 0; view.walkManaged = false;
+    if (view.petKey !== 'none') { view.petKey = 'none'; G.pet.innerHTML = ''; }
+    return;
+  }
 
   const p = s.pet;
   if (p.asleep) {
     if (!p.sleptOnFloor) view.x = bedSpot().x;
     view.tx = view.x;
+    view.walkVelocity = 0; view.walkManaged = false;
   } else {
     const dx = view.tx - view.x;
-    const step = view.speed * dt / 1000;
-    if (Math.abs(dx) > 1) view.x += Math.sign(dx) * Math.min(Math.abs(dx), step);
-    else if (view.onArrive) { const f = view.onArrive; view.onArrive = null; f(); }
+    if (Math.abs(view.x - view.walkLastX) > 25) view.walkVelocity = 0; // salto di scena: nessuna inerzia residua
+    if (Math.abs(dx) > 1) {
+      const direction = Math.sign(dx);
+      if (view.face !== (direction > 0 ? 'right' : 'left')) view.walkVelocity = 0;
+      view.face = direction > 0 ? 'right' : 'left';
+      // Solo le passeggiate comandate usano un passo morbido; i minigiochi che scrivono tx direttamente
+      // conservano la risposta immediata. La posizione resta locale, senza modificare lo stato del nido.
+      const natural = view.walkManaged && !view.capture && view.mode === 'idle' && !reducePetMotion.matches;
+      let speed = view.speed;
+      if (natural) {
+        const target = Math.min(view.speed, Math.sqrt(2 * 650 * Math.abs(dx)));
+        const rate = target < view.walkVelocity ? 650 : 850;
+        view.walkVelocity += clampN(target - view.walkVelocity, -rate * dt / 1000, rate * dt / 1000);
+        speed = view.walkVelocity;
+      } else {
+        view.walkVelocity = 0;
+        view.walkManaged = false;
+      }
+      view.x += direction * Math.min(Math.abs(dx), speed * dt / 1000);
+    } else {
+      view.x = view.tx;
+      view.walkVelocity = 0; view.walkManaged = false;
+      if (view.onArrive) { const f = view.onArrive; view.onArrive = null; f(); }
+    }
   }
+  view.walkLastX = view.x;
   const walking = Math.abs(view.tx - view.x) > 1 && !p.asleep;
   const expr = currentExpr(t);
   const clean = Math.round(p.clean / 5) * 5;
@@ -603,20 +646,48 @@ function drawPet(t, dt) {
   let overlay = '';
   for (const m of UI_MODULES) if (m.petOverlay) { try { overlay += m.petOverlay(ui, p, expr) || ''; } catch (err) { console.error(err); } }
   const age = A.ageKey(S.stageOf(s, t));
-  const key = [p.species, expr, clean, walking, p.form, party, glow, overlay, age].join('|');
+  const key = [p.species, expr, clean, p.asleep, p.form, party, glow, overlay, age].join('|');
   const k = petScale(t);
-  const bob = walking ? Math.abs(Math.sin(r / 110)) * 6 : 0;
   const base = petBase();
   if (key !== view.petKey) {
     view.petKey = key;
-    G.pet.innerHTML = `<g id="petInner" class="${p.asleep ? 'sleeping' : ''}">${A.petMarkup(p.species, expr, { clean: p.clean, form: p.form, party, glow, age })}${overlay}</g>`;
+    G.pet.innerHTML = `<g id="petInner" class="${p.asleep ? 'sleeping' : walking ? 'walking' : 'idle'}" data-face="${view.face}" data-species="${p.species}" data-expr="${expr}">${A.petMarkup(p.species, expr, { clean: p.clean, form: p.form, party, glow, age })}${overlay}</g>`;
     // Stellino al buio brilla: sta sopra l'ombra della stanza
     if (glow && p.lightsOff) G.dark.after(G.pet); else G.items.after(G.pet);
   }
   const inner = G.pet.firstElementChild;
   if (!inner) return;
+  const wasWalking = inner.classList.contains('walking');
+  if (!p.asleep && wasWalking !== walking) {
+    const movingParts = [...inner.querySelectorAll('.breathe, .pet-paw')];
+    clearTimeout(petLandTimer);
+    if (walking) {
+      for (const part of movingParts) { part.style.animation = ''; part.style.transform = ''; part.style.transition = ''; }
+      inner.classList.replace('idle', 'walking');
+    } else {
+      const poses = movingParts.map(part => getComputedStyle(part).transform);
+      inner.classList.replace('walking', 'idle');
+      if (movingParts.length && !reducePetMotion.matches) {
+        // Corpo e zampe conservano il fotogramma finale del passo e tornano insieme a riposo.
+        for (let i = 0; i < movingParts.length; i++) {
+          movingParts[i].style.animation = 'none';
+          movingParts[i].style.transform = poses[i] || 'none';
+        }
+        void movingParts[0].getBoundingClientRect();
+        for (const part of movingParts) {
+          part.style.transition = 'transform 180ms ease-out';
+          part.style.transform = 'none';
+        }
+        petLandTimer = setTimeout(() => {
+          if (!inner.isConnected || !inner.classList.contains('idle')) return;
+          for (const part of movingParts) { part.style.animation = ''; part.style.transform = ''; part.style.transition = ''; }
+        }, 190);
+      }
+    }
+  }
+  if (inner.dataset.face !== view.face) inner.dataset.face = view.face;
   // riscritto solo se cambia: un attributo riscritto uguale fa comunque ridipingere l'SVG
-  const tf = `translate(${(view.x - 60 * k).toFixed(1)} ${(base - 110 * k - bob).toFixed(1)}) scale(${k.toFixed(3)})`;
+  const tf = `translate(${(view.x - 60 * k).toFixed(1)} ${(base - 110 * k).toFixed(1)}) scale(${k.toFixed(3)})`;
   if (inner.getAttribute('transform') !== tf) inner.setAttribute('transform', tf);
 
   const gaze = inner.querySelector('.gaze');
@@ -632,12 +703,23 @@ function drawPet(t, dt) {
       // gli occhi guardano, ma di poco: spostati di più scivolano sul muso e sembrano storti (la lista bianca di Zeus)
       gx = Math.cos(ang) * 2; gy = Math.sin(ang) * 1.4;
     } else if (expr === 'sulk') gx = 2.5;
-    const gt = `translate(${gx.toFixed(1)} ${gy.toFixed(1)})`;
+    const gazeEase = reducePetMotion.matches ? 1 : 1 - Math.exp(-dt / 110);
+    view.gazeX += (gx - view.gazeX) * gazeEase;
+    view.gazeY += (gy - view.gazeY) * gazeEase;
+    if (Math.abs(gx - view.gazeX) < .05) view.gazeX = gx;
+    if (Math.abs(gy - view.gazeY) < .05) view.gazeY = gy;
+    const gt = `translate(${view.gazeX.toFixed(2)} ${view.gazeY.toFixed(2)})`;
     if (gaze.getAttribute('transform') !== gt) { gaze.setAttribute('transform', gt); loop.lastMotion = r; }
   }
+  if (!view.nextBlink) view.nextBlink = r + rand(1800, 3800);
   if (r > view.nextBlink && expr !== 'sleep') {
     inner.classList.add('blink');
     setTimeout(() => inner.classList.remove('blink'), 130);
+    if (!reducePetMotion.matches && Math.random() < .18) {
+      setTimeout(() => {
+        if (inner.isConnected) { inner.classList.add('blink'); setTimeout(() => inner.classList.remove('blink'), 105); }
+      }, 230);
+    }
     view.nextBlink = r + rand(2200, 5800);
   }
   if (p.asleep && r > view.nextZ) {
@@ -675,11 +757,11 @@ function idle(t) {
   const pid = partnerId();
   if (pid && !presence.includes(pid) && roll < 0.08) {
     // va verso il bordo, come se aspettasse l'altro
-    view.tx = 300; view.speed = 60;
+    walkTo(300, 60);
     say(`Dov'è ${player(pid).name}?`, 2000);
     return;
   }
-  if (roll < 0.55) { view.tx = rand(70, 290); view.speed = 70; }
+  if (roll < 0.55) walkTo(rand(70, 290), 70);
   else if (roll < 0.8) { view.look = { x: rand(0, 390), y: rand(80, 450) }; view.lookUntil = r + 1500; }
   else if (d.expr === 'hungry' && roll < 0.95) say('Brontola la pancia…', 2000);
   else if (p.mood > 70) setAnim('happy', 900);
@@ -757,6 +839,18 @@ function setHint(text) {
   h.hidden = !text;
   if (text) h.textContent = text;
 }
+
+function syncBallPartner() {
+  const pid = view.mode === 'play' ? partnerId() : null;
+  const online = !!(pid && presence.includes(pid));
+  ballPartnerBtn.hidden = !online;
+  if (view.mode !== 'play') return;
+  if (!online) { setHint('Tocca un punto per lanciare la palla'); return; }
+  const name = player(pid).name;
+  ballPartnerBtn.querySelector('b').textContent = name;
+  ballPartnerBtn.setAttribute('aria-label', `Lancia la palla a ${name} sull’altro telefono`);
+  setHint(`Tocca un punto oppure lancia a ${name} →`);
+}
 function eggHint() {
   if (!s || s.phase !== 'egg' || !me) return '';
   if (s.egg.ready) return 'Si sta schiudendo! Toccalo';
@@ -774,11 +868,9 @@ function setMode(m) {
   view.mode = m;
   document.querySelectorAll('#bar button').forEach(b => b.classList.toggle('on', b.dataset.act === m));
   if (m === 'bath') { view.scrubbed = 0; view.scrubAmount = 0; setHint('Strofina il cucciolo con il dito'); }
-  else if (m === 'play') {
-    const pid = partnerId();
-    setHint(pid && presence.includes(pid) ? `Tocca il bordo destro per lanciarla a ${player(pid).name}` : 'Tocca un punto per lanciare la palla');
-  }
+  else if (m === 'play') syncBallPartner();
   else setHint(s && s.phase === 'egg' ? eggHint() : '');
+  if (m !== 'play') ballPartnerBtn.hidden = true;
   view.hudKey = '';
 }
 
@@ -923,8 +1015,9 @@ function partnerDid(ev) {
 function walkTo(x, speed, then) {
   view.tx = clampN(x, 50, 330);
   view.speed = speed;
+  view.walkManaged = true;
   view.onArrive = then || null;
-  wake();
+  wake(260); // l'anticipazione parte fluida anche se il primo spostamento è sotto il decimo di pixel
 }
 
 function startFeed(food) {
@@ -952,6 +1045,59 @@ function startFeed(food) {
   });
 }
 
+// La palla resta nello stesso spazio della stanza: l'ombra rimane sul pavimento
+// mentre il corpo sale, e il piccolo anello marca il punto in cui tocca terra.
+function ballFlight() {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  el.setAttribute('class', 'ball-flight');
+  el.innerHTML = `<ellipse class="ball-flight-shadow" cy="${FLOOR + 18}" rx="15" ry="5"/>
+    <ellipse class="ball-impact-ring" cy="${FLOOR + 17}" rx="8" ry="3" opacity="0"/>
+    <g class="ball-flight-trail"><circle r="3"/><circle r="2.3"/><circle r="1.6"/></g>
+    <g class="ball-flight-body">${A.ballMarkup}</g>`;
+  G.fx.appendChild(el);
+  const shadow = el.querySelector('.ball-flight-shadow');
+  const ring = el.querySelector('.ball-impact-ring');
+  const body = el.querySelector('.ball-flight-body');
+  const trail = [...el.querySelectorAll('.ball-flight-trail circle')];
+  let prev = null;
+  function place(x, y, angle = 0, q = 0, scaleX = 1, scaleY = 1) {
+    const lift = Math.max(0, FLOOR + 8 - y);
+    shadow.setAttribute('cx', x.toFixed(1));
+    shadow.setAttribute('rx', (15 + lift * .07).toFixed(1));
+    shadow.setAttribute('ry', (4.5 + lift * .012).toFixed(1));
+    shadow.setAttribute('opacity', Math.max(.06, .25 - lift * .0008).toFixed(2));
+    body.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${scaleX.toFixed(3)} ${scaleY.toFixed(3)})`);
+    const dx = prev ? clampN(x - prev.x, -15, 15) : 0;
+    const dy = prev ? clampN(y - prev.y, -15, 15) : 0;
+    const gleam = reducePetMotion.matches ? 0 : Math.sin(Math.PI * q);
+    trail.forEach((star, i) => {
+      const step = (i + 1) * 1.8;
+      star.setAttribute('cx', (x - dx * step).toFixed(1));
+      star.setAttribute('cy', (y - dy * step).toFixed(1));
+      star.setAttribute('opacity', (gleam * (.46 - i * .12)).toFixed(2));
+    });
+    prev = { x, y };
+  }
+  function land(x, y, done) {
+    const t0 = performance.now(), dur = reducePetMotion.matches ? 90 : 260;
+    const bounce = () => {
+      const q = Math.min(1, (performance.now() - t0) / dur);
+      const hop = reducePetMotion.matches ? 0 : Math.sin(Math.PI * q) * 14;
+      const squash = reducePetMotion.matches ? 0 : Math.max(0, 1 - q * 5) * .17;
+      place(x, y - hop, 0, 0, 1 + squash, 1 - squash);
+      ring.setAttribute('cx', x.toFixed(1));
+      ring.setAttribute('rx', (8 + q * 26).toFixed(1));
+      ring.setAttribute('ry', (3 + q * 6).toFixed(1));
+      ring.setAttribute('opacity', (reducePetMotion.matches ? 0 : .65 * (1 - q)).toFixed(2));
+      if (q < 1) { requestAnimationFrame(bounce); return; }
+      el.remove();
+      done();
+    };
+    requestAnimationFrame(bounce);
+  }
+  return { el, place, land };
+}
+
 function throwBall(pt) {
   const c = S.canPlay(s, now());
   if (!c.ok) { react(c); return; }
@@ -960,26 +1106,25 @@ function throwBall(pt) {
   const x = clampN(pt.x, 40, 350), y = FLOOR + 8;
   const k = petScale(now());
   const sx = view.x, sy = FLOOR - 90 * k;
-  const t0 = performance.now(), dur = 700;
+  const t0 = performance.now(), dur = reducePetMotion.matches ? 180 : 700;
   view.ball = { x: sx, y: sy, flying: true };
   sfx.tap();
-  const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  el.innerHTML = A.ballMarkup;
-  G.fx.appendChild(el);
+  const flight = ballFlight();
   const fly = () => {
     const q = Math.min(1, (performance.now() - t0) / dur);
     const bx = sx + (x - sx) * q;
     const by = sy + (y - sy) * q - Math.sin(q * Math.PI) * 140;
     view.ball.x = bx; view.ball.y = by;
-    el.setAttribute('transform', `translate(${bx} ${by}) rotate(${q * 540})`);
+    flight.place(bx, by, q * 540, q, 1 + .1 * Math.sin(q * Math.PI), 1 + .1 * Math.sin(q * Math.PI));
     if (q < 1) { requestAnimationFrame(fly); return; }
-    el.remove();
-    view.ball = { x, y, flying: false };
     sfx.pop();
-    walkTo(x, 170, () => {
-      view.ball = { x, y, carried: true };
-      act('play').then(react);
-      walkTo(rand(140, 240), 110, () => { view.ball = null; view.busy = false; });
+    flight.land(x, y, () => {
+      view.ball = { x, y, flying: false };
+      walkTo(x, 170, () => {
+        view.ball = { x, y, carried: true };
+        act('play').then(react);
+        walkTo(rand(140, 240), 110, () => { view.ball = null; view.busy = false; });
+      });
     });
   };
   requestAnimationFrame(fly);
@@ -1339,7 +1484,8 @@ function openDiary(tab) {
       if (hs) habits.push(`Si addormenta prima se lo mette a letto ${esc(player(hs).name)}.`);
       if (fav) habits.push(`In questi giorni preferisce ${esc(player(fav).name)}.`);
       const others = UI_MODULES.filter(m => m.diary && !claimed.has(m.id)).map(m => section(m.id)).join('');
-      body = `<h2>${esc(p.name)}</h2><p>${sp.label} ${R.badge(sp.rarity)} ${sp.blurb}</p>
+      body = `<div class="pet-profile"><div class="pet-profile-art"><svg viewBox="0 0 120 120" role="img" aria-label="Ritratto di ${esc(p.name)}">${A.petMarkup(p.species, 'happy', { age: A.ageKey(S.stageOf(s, now())), form: p.form, clean: p.clean })}</svg></div>
+        <div class="pet-profile-copy"><h2>${esc(p.name)}</h2><p class="pet-profile-species">${sp.label} ${R.badge(sp.rarity)}</p><p>${sp.blurb}</p></div></div>
         ${ui.openCard ? `<div class="row cd-open-btn"><button type="button" class="btn alt" data-card-open="${p.species}">La sua carta</button></div>` : ''}<div class="meters">${rows}</div>
         ${bondSec || `<h3>Il legame con voi</h3><div class="meters">${bonds}</div>`}
         <h3>Le sue abitudini</h3>
@@ -1434,6 +1580,12 @@ function openDiary(tab) {
   }
   openSheet(`<div class="tabs">${tabs}</div>${body}`, 'diary');
   const B = $('sheetBody');
+  const tabRow = B.querySelector('.tabs'), activeTab = tabRow && tabRow.querySelector('.on');
+  if (activeTab) {
+    const rowBox = tabRow.getBoundingClientRect(), tabBox = activeTab.getBoundingClientRect();
+    if (tabBox.right > rowBox.right) tabRow.scrollLeft += tabBox.right - rowBox.right + 8;
+    else if (tabBox.left < rowBox.left) tabRow.scrollLeft -= rowBox.left - tabBox.left + 8;
+  }
   if (openDiary.last !== tab) { const P = B.closest('.panel'); if (P) P.scrollTop = 0; }
   openDiary.last = tab;
   bindDiaryExtras(B, main);
@@ -1715,19 +1867,17 @@ function tossBall(pid) {
   if (!c.ok) { react(c); return; }
   view.busy = true;
   const k = petScale(now());
-  const sx = view.x, sy = FLOOR - 90 * k, t0 = performance.now(), dur = 650;
-  const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  el.innerHTML = A.ballMarkup;
-  G.fx.appendChild(el);
+  const sx = view.x, sy = FLOOR - 90 * k, t0 = performance.now(), dur = reducePetMotion.matches ? 180 : 650;
+  const flight = ballFlight();
   view.ball = { x: sx, y: sy, flying: true };
   sfx.tap();
   const fly = () => {
     const q = Math.min(1, (performance.now() - t0) / dur);
     const bx = sx + (440 - sx) * q, by = sy - Math.sin(q * Math.PI) * 160 + (200 - sy) * q;
     view.ball.x = bx; view.ball.y = by;
-    el.setAttribute('transform', `translate(${bx} ${by}) rotate(${q * 600})`);
+    flight.place(bx, by, q * 600, q, 1 + .1 * Math.sin(q * Math.PI), 1 + .1 * Math.sin(q * Math.PI));
     if (q < 1) { requestAnimationFrame(fly); return; }
-    el.remove();
+    flight.el.remove();
     view.ball = null;
     act('toss').then(r => {
       view.busy = false;
@@ -1740,29 +1890,35 @@ function tossBall(pid) {
 
 function catchBall(ev) {
   toastBy(ev.by, 'ti ha lanciato la palla!');
-  if (!s || !s.pet || s.pet.away || view.busy) return;
+  if (!s || !s.pet || s.pet.away) return;
+  // Se è impegnato, il lancio si vede comunque, senza rubare lo stato del gioco in corso.
+  const alreadyBusy = view.busy;
   const color = player(ev.by).color;
-  const x = rand(130, 250), y = FLOOR + 8, t0 = performance.now(), dur = 800;
-  const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  el.innerHTML = A.ballMarkup;
-  G.fx.appendChild(el);
-  view.busy = true;
-  view.ball = { x: -30, y: 200, flying: true };
+  const x = alreadyBusy && view.ball ? (view.ball.x < 195 ? 280 : 110) : rand(130, 250);
+  const y = FLOOR + 8, t0 = performance.now(), dur = reducePetMotion.matches ? 220 : 800;
+  const flight = ballFlight();
+  if (!alreadyBusy) {
+    view.busy = true;
+    view.ball = { x: -30, y: 200, flying: true };
+  }
   sfx.pop();
   const fly = () => {
     const q = Math.min(1, (performance.now() - t0) / dur);
     const bx = -30 + (x + 30) * q, by = 200 + (y - 200) * q - Math.sin(q * Math.PI) * 120;
-    view.ball.x = bx; view.ball.y = by;
-    el.setAttribute('transform', `translate(${bx} ${by}) rotate(${q * 500})`);
+    if (!alreadyBusy && view.ball) { view.ball.x = bx; view.ball.y = by; }
+    flight.place(bx, by, q * 500, q, 1 + .1 * Math.sin(q * Math.PI), 1 + .1 * Math.sin(q * Math.PI));
     if (q < 1) { requestAnimationFrame(fly); return; }
-    el.remove();
-    view.ball = { x, y, flying: false };
-    if (s.pet.asleep) { say('Zzz… non se n\'è accorto.', 2000); setTimeout(() => { view.ball = null; view.busy = false; }, 2500); return; }
-    walkTo(x, 170, () => {
-      view.ball = { x, y, carried: true };
-      say(`La palla di ${player(ev.by).name}!`, 2400);
-      hearts(2, color); sfx.happy();
-      walkTo(rand(150, 230), 110, () => { view.ball = null; view.busy = false; });
+    sfx.pop();
+    flight.land(x, y, () => {
+      if (alreadyBusy) return;
+      view.ball = { x, y, flying: false };
+      if (s.pet.asleep) { say('Zzz… non se n\'è accorto.', 2000); setTimeout(() => { view.ball = null; view.busy = false; }, 2500); return; }
+      walkTo(x, 170, () => {
+        view.ball = { x, y, carried: true };
+        say(`La palla di ${player(ev.by).name}!`, 2400);
+        hearts(2, color); sfx.happy();
+        walkTo(rand(150, 230), 110, () => { view.ball = null; view.busy = false; });
+      });
     });
   };
   requestAnimationFrame(fly);
@@ -1863,7 +2019,23 @@ function bindDiaryExtras(B, tab) {
 function showWelcome(msg) {
   const preset = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   const cols = S.COLORS.map((c, i) => `<button type="button" class="sw ${i === (preset ? 1 : 0) ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colore ${i + 1}"></button>`).join('');
-  openSheet(`<h2>Benvenuti in Nido</h2>
+  const welcomeArt = `<svg viewBox="0 0 300 150" role="img" aria-label="Due cuccioli nel loro nido">
+    <path d="M0 70Q54 53 99 72Q143 49 181 69Q232 48 300 72V127H0Z" fill="#eff3db" opacity=".55"/>
+    <path d="M0 104Q75 84 150 102Q222 79 300 101V150H0Z" fill="#d5e8b9"/>
+    <path d="M0 125Q92 105 170 128Q245 107 300 122V150H0Z" fill="#a9d48f"/>
+    <circle cx="246" cy="30" r="25" fill="#fff2bd" opacity=".48"/><circle cx="246" cy="30" r="18" fill="#ffdf91"/><path d="M230 26q16 -13 32 0" fill="none" stroke="#fff8de" stroke-width="3"/>
+    <path d="M25 42q11 -9 24 0q12 -10 23 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+    <path d="M182 27q9 -7 18 0q9 -8 19 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/>
+    <path d="M8 106q12 -8 24 -3M126 103q10 -4 19 0M260 105q15 -7 34 -3" fill="none" stroke="#f2f8d7" stroke-width="2" opacity=".8"/>
+    <ellipse cx="77" cy="132" rx="41" ry="6" fill="#75a770" opacity=".2"/><ellipse cx="203" cy="132" rx="39" ry="6" fill="#75a770" opacity=".2"/>
+    <g transform="translate(27 41) scale(.83)">${A.petMarkup('briciola', 'happy', { age: 'cucciolo', plain: true })}</g>
+    <g transform="translate(155 49) scale(.78)">${A.petMarkup('muschio', 'happy', { age: 'cucciolo', plain: true })}</g>
+    <g fill="none" stroke="#5d9c65" stroke-width="1.7" stroke-linecap="round"><path d="M13 128v-10m0 7-4-4m4 2 4-5M285 130v-11m0 6-4-4m4 1 4-4M143 126v-6m0 4-3-3"/></g>
+    <g fill="#f8bbc1"><circle cx="13" cy="116" r="3"/><circle cx="285" cy="117" r="3"/><circle cx="143" cy="119" r="2.5"/></g>
+    <g fill="#fff9e6"><circle cx="13" cy="116" r="1.2"/><circle cx="285" cy="117" r="1.2"/><circle cx="143" cy="119" r="1"/></g>
+    <g fill="#fff8eb"><circle cx="30" cy="132" r="3"/><circle cx="238" cy="131" r="3"/><circle cx="272" cy="120" r="2.5"/></g>
+  </svg>`;
+  openSheet(`<div class="welcome-hero">${welcomeArt}<span>Un piccolo mondo da crescere insieme</span></div><h2>Benvenuti in Nido</h2>
     ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
     <p>Un cucciolo da crescere in due, ognuno dal suo telefono.</p>
     <label for="myName"><b>Come ti chiami?</b></label>
@@ -2059,7 +2231,7 @@ setInterval(() => {
   if (!me || es || document.hidden) return;
   if (Date.now() - lastTouch > PULSE_FOR) {
     const mine = presence.filter(id => id === me.pid);
-    if (!samePeople(mine, presence)) { presence = mine; view.hudKey = ''; wake(); }
+    if (!samePeople(mine, presence)) { presence = mine; syncBallPartner(); view.hudKey = ''; wake(); }
     return;
   }
   const code = me.code;
@@ -2068,7 +2240,7 @@ setInterval(() => {
     setOnline(true);
     if (Array.isArray(j.presence)) {
       const p = presenceFrom(j.presence);
-      if (!samePeople(p, presence)) { presence = p; view.hudKey = ''; wake(); }
+      if (!samePeople(p, presence)) { presence = p; syncBallPartner(); view.hudKey = ''; wake(); }
     }
     if (typeof j.rev === 'number' && j.rev !== knownRev) refreshNow();
   }).catch(e => { if (!lostNest(e)) setOnline(false); });

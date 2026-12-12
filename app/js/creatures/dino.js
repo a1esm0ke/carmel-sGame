@@ -56,7 +56,7 @@ export default {
     const arm = shape(ARM, skin.url, { w: LW2 }) + `<path d="M41.8 94.8 l-1.6 1.8 M44.8 96.4 l-.8 2" stroke="${LINE}" stroke-width="1.1" stroke-linecap="round"/>`;
     const foot = shape(FOOT, skin.url, { w: LW2 }) + `<path fill="${c.bl}" stroke="${LINE}" stroke-width=".8" d="${ovals([[35.5, 109.4, 2.4, 1.7], [41.5, 109.8, 2.4, 1.7], [47.5, 109.4, 2.4, 1.7]])}"/>`;
     const ay = droop * 2.5;
-    const limbs = foot + mirror(foot) + `<g transform="translate(0 ${f(ay)})">${arm}${mirror(arm)}</g>`;
+    const limbs = `<g class="pet-paw pet-paw-l">${foot}</g><g class="pet-paw pet-paw-r">${mirror(foot)}</g>` + `<g transform="translate(0 ${f(ay)})">${arm}${mirror(arm)}</g>`;
     // i passi pesanti: un po' di polvere quando si arrabbia
     const aura = expr === 'angry' ? `<path class="smoke" fill="#c9b49a" opacity=".6" d="${ovals([[20, 108, 4], [13, 104, 2.6], [100, 108, 4], [107, 104, 2.6]])}"/>` : '';
     return { defs, aura, back, body, nose, mouth: mouthFor(expr), limbs, shape: `${BODY} ${HEAD}`, shadowRx: 42 };

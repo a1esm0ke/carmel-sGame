@@ -38,7 +38,7 @@ export default {
       + shape('M47 95 C46 98.5 49 101 53 101 C57 101 60 99 59.6 96.5 C59.2 93.5 50.5 92.5 47 95Z', c.b1, { w: 1.3, stroke: hs })
       + shape('M73 95 C74 98.5 71 101 67 101 C63 101 60 99 60.4 96.5 C60.8 93.5 69.5 92.5 73 95Z', c.b1, { w: 1.3, stroke: hs })
       + `<path d="M52 96.5 v2.4 M55.5 96.8 v2.2 M68 96.5 v2.4 M64.5 96.8 v2.2" stroke="${hs}" stroke-width=".9" stroke-linecap="round" opacity=".6"/></g>`;
-    const limbs = foot + mirror(foot) + hands;
+    const limbs = `<g class="pet-paw pet-paw-l">${foot}</g><g class="pet-paw pet-paw-r">${mirror(foot)}</g>` + hands;
     return { defs, back, body, limbs, shape: HOOD, shadowRx: 42 };
   },
 };

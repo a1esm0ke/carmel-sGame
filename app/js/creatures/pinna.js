@@ -73,7 +73,7 @@ export default {
     const pec = grow(31, 91, g, `<g transform="rotate(${f(pa)} 31 91)">${shape(PEC, fin.url, { w: LW2 + .4 })}`
       + `<path d="M28 91 C22 93 17 96 13 100.5" stroke="${light(c.b1, .4)}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".7"/></g>`);
     const foot = shape(FOOT, skin.url, { w: LW2 }) + `<path d="M39 110.5 q2 -2.5 4.5 -2.5" stroke="#fff" stroke-width="1.2" fill="none" opacity=".5" stroke-linecap="round"/>`;
-    const limbs = foot + mirror(foot) + pec + mirror(pec);
+    const limbs = `<g class="pet-paw pet-paw-l">${foot}</g><g class="pet-paw pet-paw-r">${mirror(foot)}</g>` + pec + mirror(pec);
     // le bollicine attorno quando è felice (o una gocciolina sulla testa)
     const aura = puff ? `<g class="twinkle" fill="${light(c.b1, .7)}" fill-opacity=".45" stroke="${c.b1}" stroke-width="1.3"><path d="${ovals([[16, 52, 4], [10.5, 41, 2.4], [104, 46, 3.2], [109, 34, 1.9], [106, 62, 1.6]])}"/></g>`
       + `<path d="M14.5 50.5 a2 2 0 0 1 2 -2 M103 44.8 a1.6 1.6 0 0 1 1.6 -1.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/>`

@@ -28,7 +28,7 @@ export const SECRETS = {
 // Le note di C-A-R-M-E-L-A sulle barre dello xilofono (0 = Do … 7 = Do alto): C=do, A=la, R=re, M=mi, E=mi, L=la, A=la.
 export const CARMELA_TUNE = [0, 5, 1, 2, 2, 5, 5];
 // Le cinque stelle della M, nell'ordine in cui si tocca (da in basso a sinistra, su, giù nel mezzo, su, giù a destra).
-export const M_STARS = [[58, 136], [62, 96], [76, 118], [90, 96], [94, 136]];
+export const M_STARS = [[52, 136], [56, 94], [76, 122], [96, 94], [100, 136]];
 export const SUNSET = { from: 19, to: 20 };
 
 export const isCarmela = (name) => /^\s*carm/i.test(String(name || ''));

@@ -402,7 +402,10 @@ export function skipAhead(s, t) {
     L.ask = null; L.visit = null; L.proposal = { at: t, yes: {} };
     return `${p.name} vorrebbe sposare ${L.partner.name}: rispondete nella stanza.`;
   }
-  if (!L.outings && !L.ask) { L.ask = { at: t, until: t + RULES.askTtl }; L.askDay = S.dateKey(t, s.tz); return `${p.name} vorrebbe uscire da solo: rispondete nella stanza.`; }
+  if (!L.outings) {
+    if (!L.ask) { L.ask = { at: t, until: t + RULES.askTtl }; L.askDay = S.dateKey(t, s.tz); }
+    return `${p.name} vorrebbe uscire da solo: rispondete nella stanza.`;
+  }
   older(RULES.adultDays + RULES.meetAdultDays, RULES.meetLevel);
   const name = PARTNER_NAMES.find(n => n !== p.name);
   L.ask = null; L.partner = { name, species: S.rollSpecies(s), met: t, visits: 0, dates: 0, tint: 2 };

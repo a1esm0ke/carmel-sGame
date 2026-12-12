@@ -1,7 +1,7 @@
 // Modulo "secret": interfaccia dei segreti (easter egg). Le regole sono in js/features/secret.js.
 // - Bigliettini: col nome Carmela (cuori) o femministi (pugnetto alzato e simbolo di Venere).
 // - 8 marzo: una mimosa sul davanzale (si tocca) e un rametto sulla testa del cucciolo.
-// - Stelle: di notte, alla finestra, cinque stelline un po' più luminose disegnano una C: toccate in ordine.
+// - Stelle: di notte, alla finestra, cinque stelline luminose disegnano una M: toccate in ordine.
 // - Gli altri segreti (xilofono, caramelle mou, passeggiate) li segnano i loro moduli: qui si festeggia
 //   una volta su ogni telefono appena compaiono in s.secret.found (anche quelli trovati dall'altro).
 // - Diario, Collezioni: la tessera "Segreti" con gli indizi di quelli non ancora trovati.
@@ -15,6 +15,7 @@ const CSS = `
 .se-fall { animation: seFall 2.6s cubic-bezier(.4,.1,.7,1) forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes seTw { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
 .se-star { animation: seTw 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .se-star { animation: none; } }
 @keyframes seShoot { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } to { transform: translate(-150px, 90px); opacity: 0; } }
 .se-shoot { animation: seShoot 1.4s ease-in forwards; }
 @keyframes seGlow { 0% { opacity: 0; } 20%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -53,7 +54,7 @@ const ROW_ICONS = {
   caramello: '<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-11 -4 h22 q0 14 -11 14 q-11 0 -11 -14z" fill="#c9772b"/><ellipse cy="-4" rx="11" ry="4" fill="#e8a24a"/><path d="M-3 -6 q3 -8 9 -10" stroke="#f5c27a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
   mou: `<svg viewBox="-20 -20 40 40" aria-hidden="true">${candy('#e8a965')}</svg>`,
   tramonto: `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="16" fill="#ffb8a1"/>${candy('#ff5a5a', true)}</svg>`,
-  stelle: `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="#171437"/>${[[-9, 8], [-8, -8], [0, 2], [8, -8], [9, 8]].map(([x, y]) => star4(x, y, 3.2, '#fff6a8')).join('')}</svg>`,
+  stelle: `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="#171437"/><path d="M-10 9L-8 -9L0 3L8 -9L10 9" fill="none" stroke="#fff0ad" stroke-width="1" opacity=".55"/>${[[-10, 9], [-8, -9], [0, 3], [8, -9], [10, 9]].map(([x, y]) => star4(x, y, 3.2, '#fff6a8')).join('')}</svg>`,
   spilla: `<svg viewBox="-20 -20 40 40" aria-hidden="true">${PIN}</svg>`,
 };
 const ICON = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f3e8ff"/><text x="20" y="27" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#8a5cf6">?</text><g transform="translate(30 10) scale(.5)">${candy('#ff8fb0')}</g></svg>`;
@@ -142,7 +143,7 @@ function onStageDown(e) {
     discover(ui, 'mimosa');
     return;
   }
-  // le stelle della C, di notte, in ordine
+  // le stelle della M, di notte, in ordine
   if (nightNow(ui)) {
     const i = SE.M_STARS.findIndex(([x, y]) => Math.hypot(pt.x - x, pt.y - y) < 13);
     if (i >= 0) {
@@ -201,15 +202,24 @@ export default {
     if (performance.now() < st.fist) out += `<g transform="translate(106 30) scale(1.7)">${FIST}</g><g transform="translate(60 100) scale(1.3)">${VENUS()}</g>`;
     return out;
   },
-  // Di notte, alla finestra: cinque stelline un po' più luminose delle altre (quelle già toccate brillano di più).
+  // Di notte, alla finestra: cinque stelle guida e piccoli punti di luce disegnano una M.
   drawItems(ui) {
     const s = ui.s;
     if (!s || s.phase !== 'pet' || !s.pet || s.pet.away) return '';
     const mimosa = (SE.isWomensDay(s, ui.now()) ? mimosaVase() : '') + (SE.isNov25(s, ui.now()) ? RED_SHOES : '');
     if (!nightNow(ui)) return mimosa;
-    return mimosa + `<g clip-path="url(#winClip)">${SE.M_STARS.map(([x, y], i) => {
+    const points = SE.M_STARS;
+    const thread = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
+    const smallStars = points.slice(0, -1).map(([x, y], i) => {
+      const [x2, y2] = points[i + 1];
+      const sx = (x + x2) / 2, sy = (y + y2) / 2;
+      const dx = x * .73 + x2 * .27, dy = y * .73 + y2 * .27;
+      return `${star4(sx, sy, 1.8, '#fff6c4')}<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r=".8" fill="#fff" opacity=".85"/>`;
+    }).join('');
+    const halo = '<defs><radialGradient id="seStarHalo"><stop stop-color="#fff8cf" stop-opacity=".66"/><stop offset=".45" stop-color="#ffe49a" stop-opacity=".25"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient></defs>';
+    return mimosa + halo + `<g clip-path="url(#winClip)"><path d="${thread}" fill="none" stroke="#ffe49a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".13"/><path d="${thread}" fill="none" stroke="#fff3b4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>${smallStars}${points.map(([x, y], i) => {
       const lit = st.stars.includes(i);
-      return `<g class="se-star" style="animation-delay:${i * 0.37}s">${lit ? `<circle cx="${x}" cy="${y}" r="7" fill="#fff6a8" opacity=".35"/>` : ''}${star4(x, y, lit ? 4.6 : 3.4, lit ? '#fff' : '#fff6a8')}</g>`;
+      return `<g class="se-star" style="animation-delay:${i * 0.37}s"><circle cx="${x}" cy="${y}" r="${lit ? 11 : 9}" fill="url(#seStarHalo)"/>${star4(x, y, lit ? 5.2 : 4, lit ? '#fff' : '#fff6a8')}<circle cx="${x}" cy="${y}" r="1" fill="#fff"/></g>`;
     }).join('')}</g>`;
   },
   frame(ui) {

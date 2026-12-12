@@ -24,7 +24,7 @@ const CSS = `
 .rf-sheet h2 { margin: 0; }
 .rf-sheet > p { margin: 0; }
 .rf-box { position: relative; width: min(280px, 76vw); aspect-ratio: 1; margin: 6px auto 0; }
-.rf-box .rf-wheel { width: 100%; height: 100%; display: block; transform: rotate(0deg); filter: drop-shadow(0 4px 0 rgba(43,24,56,.14)); }
+.rf-box .rf-wheel { width: 100%; height: 100%; display: block; transform: rotate(0deg); filter: drop-shadow(0 2px 0 rgba(255,255,255,.55)) drop-shadow(0 6px 3px rgba(43,24,56,.2)); }
 .rf-box .rf-wheel.go { transition: transform ${SPIN_MS}ms cubic-bezier(.15,.72,.18,1); }
 .rf-box .rf-pin { position: absolute; left: 50%; top: -10px; width: 34px; height: 40px; translate: -50% 0; z-index: 2; pointer-events: none; }
 .rf-box .rf-hub { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #fff;
@@ -35,7 +35,7 @@ const CSS = `
 .rf-sheet .btn { min-width: 220px; }
 .rf-sheet .btn[disabled] { opacity: .55; }
 .rf-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 13px; color: #6b5a72; margin: 2px 0 0; padding: 0; list-style: none; }
-.rf-legend li { display: flex; align-items: center; gap: 4px; }
+.rf-legend li { display: flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 6px; background: rgba(255,247,237,.7); }
 .rf-legend i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid ${INK}; display: inline-block; }
 `;
 
@@ -64,8 +64,10 @@ function label(o) {
   else inner = `<g transform="translate(0 -66)">${COOKIE}</g>`;
   return `<g transform="rotate(${o.mid.toFixed(2)})" font-family="Nunito, sans-serif" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="${INK}">${inner}</g>`;
 }
-const WHEEL = svg('-104 -104 208 208', `<circle r="102" fill="#fff" stroke="${INK}" stroke-width="3"/>
+const WHEEL = svg('-104 -104 208 208', `<circle r="102" fill="#fff9e9" stroke="${INK}" stroke-width="3"/>
+  <circle r="99" fill="none" stroke="#e9c691" stroke-width="2"/>
   ${SLICES.map(o => wedge(96, o.a0, o.a1, COLOR[o.p.id] || '#eee')).join('')}${SLICES.map(label).join('')}
+  <circle r="96" fill="none" stroke="#fff8df" stroke-opacity=".75" stroke-width="1.3"/>
   ${SLICES.map(o => { const [x, y] = pt(99, o.a0); return `<circle cx="${x}" cy="${y}" r="2.4" fill="${SUN}" stroke="${INK}" stroke-width="1"/>`; }).join('')}`);
 
 const sheetKind = () => { const el = document.getElementById('sheet'); return el && !el.hidden ? el.dataset.kind : ''; };

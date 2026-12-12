@@ -162,7 +162,7 @@ const CSS = `
 @keyframes cldot { 50% { transform: scale(1.18); } }
 .cl-top { display: flex; align-items: center; gap: 10px; margin: 0 44px 10px 0; flex-wrap: wrap; }
 .cl-top h2 { margin: 0 !important; }
-.cl-dust { display: inline-flex; align-items: center; gap: 4px; background: #ece4ff; color: #5b3aa8; border-radius: 99px; padding: 4px 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cl-dust { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(160deg, #f8f2ff, #e8dbff); color: #5b3aa8; border: 1px solid #d5c1f5; border-radius: 99px; padding: 4px 12px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 #d9c6eb; }
 .cl-prog { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #6b5674; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 .cl-prog b { font: 600 20px/1 Fredoka, Nunito, sans-serif; color: ${INK}; }
 .cl-prog i { flex: 1; height: 10px; border-radius: 99px; background: #f1e3f7; overflow: hidden; }
@@ -172,7 +172,7 @@ const CSS = `
 .cl-who { display: flex; gap: 6px; margin: 0 0 12px; }
 .cl-who button { flex: 1; border: 0; border-radius: 99px; min-height: 38px; font-weight: 800; font-size: 15px; background: #ffe1e8; color: ${INK}; }
 .cl-who button.on { background: ${INK}; color: #fff; }
-.cl-pack { display: grid; grid-template-columns: 54px 1fr; gap: 4px 12px; align-items: center; background: linear-gradient(120deg, #fff1d6, #ffe1ee 55%, #ece4ff); border-radius: 20px; padding: 12px; margin: 0 0 14px; }
+.cl-pack { display: grid; grid-template-columns: 54px 1fr; gap: 4px 12px; align-items: center; background: radial-gradient(circle at 13% 12%, rgba(255,255,255,.92), transparent 35%), linear-gradient(120deg, #fff1d6, #ffe1ee 55%, #ece4ff); border: 1px solid #ead3d7; border-radius: 20px; padding: 12px; margin: 0 0 14px; box-shadow: 0 3px 0 #e0c8d0, 0 8px 18px rgba(80,46,74,.08); }
 .cl-pack > svg { width: 54px; height: 72px; grid-row: span 2; }
 .cl-pack b { font: 600 18px/1.15 Fredoka, Nunito, sans-serif; display: block; }
 .cl-pack small { color: #6b5674; font-weight: 700; font-size: 13.5px; line-height: 1.3; display: block; }
@@ -204,15 +204,16 @@ const CSS = `
 .cl-empty { grid-column: 1 / -1; text-align: center; color: #6b5674; font-weight: 700; padding: 18px 8px; background: #f7f1fa; border-radius: 16px; }
 .cl-soon { background: #f7f1fa; border-radius: 20px; padding: 14px; margin: 0 0 14px; }
 .cl-soon b { font: 600 18px/1.15 Fredoka, Nunito, sans-serif; display: block; margin-bottom: 4px; }
-.cl-fb { position: relative; aspect-ratio: 63 / 88; border-radius: 10px; border: 3px solid var(--rc); background: linear-gradient(#fff, #fff6f8); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; color: ${INK}; }
+.cl-fb { position: relative; aspect-ratio: 63 / 88; border-radius: 10px; border: 3px solid var(--rc); background: radial-gradient(circle at 28% 16%, #fff, #fff5f1 74%); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; color: ${INK}; box-shadow: inset 0 0 0 2px rgba(255,255,255,.8), 0 3px 0 rgba(68,39,68,.16), 0 7px 10px rgba(68,39,68,.1); }
+.cl-fb:not(.miss)::before { content: ''; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--rc) 30%, #fff); border-radius: 5px; pointer-events: none; }
 .cl-fb b { font: 600 14px/1.1 Fredoka, Nunito, sans-serif; }
 .cl-fb i { font: 800 10px Nunito, sans-serif; font-style: normal; color: var(--rc); text-transform: uppercase; }
 .cl-fb small { position: absolute; bottom: 4px; left: 0; right: 0; font-size: 10px; font-weight: 800; color: #9a8aa6; }
 .cl-fb em { position: absolute; right: 4px; top: 4px; font: 800 11px Nunito, sans-serif; font-style: normal; background: ${INK}; color: #fff; border-radius: 99px; padding: 0 5px; }
 .cl-fb.miss { background: repeating-linear-gradient(45deg, #f1e3f7 0 8px, #f7f1fa 8px 16px); border-style: dashed; border-color: #cdb8dc; }
 .cl-fb.miss span { font: 600 30px/1 Fredoka, Nunito, sans-serif; color: #b9a3c9; }
-.cl-bar { position: absolute; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; background: rgba(255,255,255,.96); color: ${INK}; border-radius: 20px;
-  padding: 10px 12px; display: grid; gap: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 520px; margin: 0 auto; animation: clbar .3s ease-out; }
+.cl-bar { position: absolute; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 6; background: linear-gradient(155deg, rgba(255,253,247,.98), rgba(255,236,227,.98)); color: ${INK}; border: 1px solid #e8d3c7; border-radius: 20px;
+  padding: 10px 12px; display: grid; gap: 8px; box-shadow: 0 5px 0 #ddc4bc, 0 12px 25px rgba(47,25,48,.2); max-width: 520px; margin: 0 auto; animation: clbar .3s ease-out; }
 @keyframes clbar { from { transform: translateY(16px); opacity: 0; } }
 .cl-bar.fixed { position: fixed; z-index: 1000; padding-right: 44px; }
 .cl-bar .cl-bx { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f7f1fa; color: #6b5674; font-size: 18px; padding: 0; }
@@ -225,14 +226,15 @@ const CSS = `
 .cl-burst { position: absolute; left: 50%; top: 45%; z-index: 5; pointer-events: none; }
 .cl-burst i { position: absolute; font-style: normal; color: #ffd34d; font-size: 22px; text-shadow: 0 0 8px rgba(255,211,77,.8); animation: clburst 1.1s ease-out forwards; }
 @keyframes clburst { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0; } }
-.cl-pop { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 5; background: #fff; border-radius: 20px; padding: 10px 12px 10px 14px; display: flex; align-items: center; gap: 10px;
-  box-shadow: 0 6px 0 rgba(43,24,56,.14); border: 2px solid #ece4ff; animation: clpop .35s ease-out; }
+.cl-pop { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 5; background: linear-gradient(150deg, #fffdf6, #fff0e8); border-radius: 20px; padding: 10px 12px 10px 14px; display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 5px 0 #e4cdc5, 0 12px 22px rgba(58,30,51,.12); border: 1px solid #e8d4cb; animation: clpop .35s ease-out; }
 @keyframes clpop { from { transform: translateY(14px); opacity: 0; } }
 .cl-pop > i { width: 12px; height: 12px; border-radius: 50%; background: var(--c, #8a5cf6); flex: none; }
 .cl-pop span { flex: 1; font-size: 15px; line-height: 1.3; font-weight: 700; }
 .cl-pop .btn { min-height: 40px; padding: 0 14px; font-size: 15px; flex: none; }
 .cl-pop .cl-px { border: 0; background: #f7f1fa; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; color: #6b5674; flex: none; padding: 0; }
-.cl-ov { position: fixed; inset: 0; z-index: 30; background: rgba(20,10,30,.82); display: grid; place-items: center; }
+.cl-ov { position: fixed; inset: 0; z-index: 30; background: radial-gradient(circle at 50% 40%, #70506e, #382842 58%, #201c31); display: grid; place-items: center; }
+.cl-ov::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .2; background: radial-gradient(circle, #fff4d9 0 1px, transparent 1.5px) 0 0 / 31px 37px; }
 .cl-ov .cl-fb { width: min(62vw, 260px); }
 .cl-ov .cl-x { position: absolute; right: 12px; top: calc(10px + env(safe-area-inset-top)); width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font: 700 26px/1 Nunito, sans-serif; }
 `;

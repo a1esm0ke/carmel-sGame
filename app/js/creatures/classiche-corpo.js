@@ -30,13 +30,16 @@ export function seat(o) {
   if (o.pad) s += `<g fill="${o.pad}"><ellipse cx="25" cy="107.2" rx="4.2" ry="2.2"/><ellipse cx="95" cy="107.2" rx="4.2" ry="2.2"/></g>`;
   if (o.belly) s += `<path d="${BELLY}" fill="${o.belly}"/>` + (o.bellyDeco || '');
   if (o.torso !== false) s += shade('M80 80 C92 86 96 98 93 106 C92 109 89 110 85 110 C89 102 88 90 77 83Z', '#2b1838', .1);
-  s += both(LEG, leg);
+  let pawL = shape(LEG, leg), pawR = shape(mx(LEG), leg);
   if (o.hoof) {
     const H = 'M36.6 104.5 C37 103 51 103 51.4 104.5 L51.5 107.5 C50.5 110.8 37.5 110.8 36.5 107.5Z';
-    s += both(H, o.hoof, { w: LW2 + .4 });
+    pawL += shape(H, o.hoof, { w: LW2 + .4 });
+    pawR += shape(mx(H), o.hoof, { w: LW2 + .4 });
   } else if (o.toes !== false) {
-    s += `<path d="${TOES} ${mx(TOES)}" stroke="${LINE}" stroke-width="${LW2}" stroke-linecap="round" fill="none"/>`;
+    pawL += `<path d="${TOES}" stroke="${LINE}" stroke-width="${LW2}" stroke-linecap="round" fill="none"/>`;
+    pawR += `<path d="${mx(TOES)}" stroke="${LINE}" stroke-width="${LW2}" stroke-linecap="round" fill="none"/>`;
   }
+  s += `<g class="pet-paw pet-paw-l">${pawL}</g><g class="pet-paw pet-paw-r">${pawR}</g>`;
   return s;
 }
 // La silhouette (per la tinta da malato): testa + corpo.

@@ -739,15 +739,16 @@ function diaryHtml(ui) {
 
 // ---------- CSS ----------
 const CSS = `
-.bu-ov { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 30%, #3a9a68 0%, #2a8457 50%, #1f6a47 100%); color: #fff;
+.bu-ov { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 28%, #429a72 0%, #287c5f 51%, #174e43 100%); color: #fff;
   display: flex; justify-content: center; animation: buIn .22s ease-out; -webkit-user-select: none; user-select: none; }
+.bu-ov::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .14; background: radial-gradient(circle, #fff 0 .7px, transparent 1px) 0 0 / 8px 8px; }
 .bu-ov[hidden] { display: none; }
 @keyframes buIn { from { opacity: 0; transform: scale(.98); } }
 .bu-box { position: relative; width: 100%; max-width: 560px; height: 100%; display: flex; flex-direction: column; gap: 6px; --cw: clamp(44px, 12.4vw, 62px);
   padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 8px); box-sizing: border-box; }
 .bu-top { display: flex; align-items: center; gap: 8px; min-height: 42px; }
 .bu-top > b { font: 600 22px/1.1 Fredoka, Nunito, sans-serif; flex: 1; }
-.bu-tb { border: 0; border-radius: 99px; background: rgba(0,0,0,.22); color: #fff; font: 800 14px Nunito, sans-serif; min-height: 36px; padding: 0 14px; }
+.bu-tb { border: 1px solid rgba(255,244,206,.3); border-radius: 99px; background: linear-gradient(160deg, rgba(4,42,38,.68), rgba(15,77,64,.55)); color: #fff; font: 800 14px Nunito, sans-serif; min-height: 36px; padding: 0 14px; box-shadow: inset 0 1px rgba(255,255,255,.13), 0 3px 0 rgba(7,46,41,.3); }
 .bu-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); font-size: 24px; line-height: 1; color: #6b5674; flex: none; }
 .bu-opps { display: flex; gap: 8px; }
 .bu-opp { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.18); border-radius: 18px; padding: 5px 10px 5px 5px; border: 2px solid transparent; transition: border-color .2s; }
@@ -770,7 +771,11 @@ const CSS = `
 .bu-pz svg { width: 20px; height: 16px; }
 .bu-pts::before { content: '★ '; color: #ffc23d; }
 .bu-felt { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; border-radius: 22px; padding: 6px 6px 8px;
-  box-shadow: inset 0 0 0 3px rgba(255,255,255,.14), inset 0 10px 30px rgba(0,0,0,.18); }
+  background: radial-gradient(circle at 48% 12%, rgba(252,255,234,.18), transparent 54%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 5px),
+    radial-gradient(circle at 50% 55%, #388c70, #176653 78%, #115145);
+  border: 1px solid rgba(255,240,201,.55); box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), inset 0 0 0 7px rgba(12,75,60,.55), inset 0 10px 30px rgba(0,0,0,.13), 0 5px 0 rgba(16,54,46,.45); }
+.bu-felt::before { content: ''; position: absolute; inset: 12px; border: 1px dashed rgba(255,226,160,.28); border-radius: 15px; pointer-events: none; }
 .bu-lvl { position: absolute; right: 10px; top: -3px; transform: translateY(-50%); font: 800 10.5px Nunito, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.7); }
 .bu-melds { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; -webkit-overflow-scrolling: touch; }
 .bu-ms { border-left: 4px solid var(--c); padding-left: 6px; }
@@ -796,7 +801,7 @@ const CSS = `
 .bu-stock { position: relative; width: 46px; border: 0; padding: 0; background: none; flex: none; border-radius: 8px; }
 .bu-stock svg { width: 100%; height: auto; display: block; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.25)); }
 .bu-stock b { position: absolute; right: -6px; bottom: -4px; background: #fff; color: ${INK}; border-radius: 99px; padding: 1px 6px; font: 800 12px Nunito, sans-serif; }
-.bu-pile { position: relative; flex: 1; min-width: 0; height: calc(var(--cw) * 1.4 * .82); border: 2px dashed rgba(255,255,255,.3); border-radius: 12px; background: rgba(0,0,0,.12);
+.bu-pile { position: relative; flex: 1; min-width: 0; height: calc(var(--cw) * 1.4 * .82); border: 2px dashed rgba(255,236,191,.44); border-radius: 12px; background: rgba(7,52,43,.32);
   padding: 4px; overflow-x: auto; overflow-y: hidden; display: block; text-align: left; color: #fff; }
 .bu-pile .bu-pc { position: absolute; top: 4px; left: calc(4px + var(--k) * 17px); width: calc(var(--cw) * .82); }
 .bu-pile .bu-pc svg { width: 100%; height: auto; display: block; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.2)); }
@@ -815,7 +820,7 @@ const CSS = `
 .bu-row:last-child { height: calc(var(--cw) * 1.4 + 4px); }
 .bu-hc { position: absolute; top: 0; left: calc(min(var(--cw) + 4px, (100% - var(--cw)) / max(1, var(--n) - 1)) * var(--i)); width: var(--cw); border: 0; padding: 0;
   background: none; border-radius: 7px; transition: transform .15s ease-out; touch-action: manipulation; }
-.bu-hc svg { width: 100%; height: auto; display: block; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.22)); }
+.bu-hc svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 1px 0 rgba(255,255,255,.15)) drop-shadow(1px 3px 2px rgba(0,0,0,.28)); }
 .bu-hc.bu-sel { transform: translateY(-12px); }
 .bu-hc.bu-sel svg { filter: drop-shadow(0 0 0 #ffc23d) drop-shadow(0 0 3px #ffc23d) drop-shadow(0 0 2px #ffc23d); }
 .bu-hc.bu-new svg { animation: buNew 2.4s ease-out; }
@@ -834,7 +839,7 @@ const CSS = `
 .bu-score td .bu-pz svg { width: 20px; height: 16px; vertical-align: middle; }
 .bu-ov .btn:disabled { opacity: .45; }
 .bu-panel { position: absolute; inset: 0; z-index: 8; background: rgba(20,40,30,.55); display: grid; place-items: center; padding: 16px; }
-.bu-pbox { background: #fff; color: ${INK}; border-radius: 24px; padding: 16px; max-width: 460px; width: 100%; max-height: 90%; overflow: auto; box-shadow: 0 8px 0 rgba(0,0,0,.2); }
+.bu-pbox { background: linear-gradient(150deg, #fffdf6, #ffefe1); color: ${INK}; border: 1px solid #e8d0bc; border-radius: 24px; padding: 16px; max-width: 460px; width: 100%; max-height: 90%; overflow: auto; box-shadow: 0 8px 0 rgba(0,0,0,.2); }
 .bu-pbox h3 { margin: 0 0 8px; font: 600 21px/1.15 Fredoka, Nunito, sans-serif; }
 .bu-note { color: #6b5674; font-size: 13.5px; margin: 8px 0; }
 .bu-score { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: center; }

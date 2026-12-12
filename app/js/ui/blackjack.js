@@ -478,19 +478,24 @@ function diaryHtml(ui) {
 
 // ---------- CSS ----------
 const CSS = `
-.bj-ov { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 25%, #3aa06a 0%, #2a8457 45%, #1d6a45 100%); color: #fff;
+.bj-ov { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 25%, #3c9b72 0%, #287d60 46%, #164b42 100%); color: #fff;
   display: flex; justify-content: center; animation: bjIn .22s ease-out; -webkit-user-select: none; user-select: none; }
+.bj-ov::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .14; background: radial-gradient(circle, #fff 0 .7px, transparent 1px) 0 0 / 8px 8px; }
 .bj-ov[hidden] { display: none; }
 @keyframes bjIn { from { opacity: 0; transform: scale(.98); } }
 .bj-box { width: 100%; max-width: 500px; height: 100%; display: flex; flex-direction: column; gap: 6px;
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 10px); box-sizing: border-box; }
 .bj-top { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .bj-top > b { font: 600 22px/1.1 Fredoka, Nunito, sans-serif; flex: 1; }
-.bj-chips { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.22); border-radius: 99px; padding: 4px 12px 4px 5px; font: 700 18px Fredoka, Nunito, sans-serif; }
+.bj-chips { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(160deg, rgba(4,42,38,.68), rgba(15,77,64,.55)); border: 1px solid rgba(255,244,206,.3); border-radius: 99px; padding: 4px 12px 4px 5px; font: 700 18px Fredoka, Nunito, sans-serif; box-shadow: inset 0 1px rgba(255,255,255,.13), 0 3px 0 rgba(7,46,41,.3); }
 .bj-chips svg { width: 24px; height: 24px; }
 .bj-x { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); font-size: 24px; line-height: 1; color: #6b5674; flex: none; }
 .bj-felt { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; border-radius: 26px; padding: 8px 8px 10px;
-  box-shadow: inset 0 0 0 3px rgba(255,255,255,.16), inset 0 10px 30px rgba(0,0,0,.18); overflow: hidden; }
+  background: radial-gradient(circle at 48% 12%, rgba(252,255,234,.18), transparent 54%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 1px, transparent 1px 5px),
+    radial-gradient(circle at 50% 55%, #388c70, #176653 78%, #115145);
+  border: 1px solid rgba(255,240,201,.55); box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), inset 0 0 0 7px rgba(12,75,60,.55), inset 0 10px 30px rgba(0,0,0,.13), 0 5px 0 rgba(16,54,46,.45); overflow: hidden; }
+.bj-felt::before { content: ''; position: absolute; inset: 12px; border: 1px dashed rgba(255,226,160,.28); border-radius: 18px; pointer-events: none; }
 .bj-felt.bj-calm { justify-content: center; align-items: center; }
 /* min-height: sopra il cucciolo c'è posto per un fumetto di due righe ("Ecco altre 100 fiches…"): il tappeto taglia quello che esce */
 .bj-dealer { position: relative; display: flex; align-items: flex-end; gap: 6px; min-height: 124px; padding-right: 40px; }
@@ -508,7 +513,7 @@ const CSS = `
 .bj-dside .bj-c { width: 50px; margin-left: -28px; }
 .bj-dside .bj-c:first-child { margin-left: 0; }
 .bj-dcards, .bj-cards { display: flex; align-items: flex-start; }
-.bj-c { display: block; width: 54px; flex: none; margin-left: -26px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.18)); }
+.bj-c { display: block; width: 54px; flex: none; margin-left: -26px; filter: drop-shadow(0 2px 0 rgba(255,255,255,.12)) drop-shadow(0 4px 2px rgba(0,0,0,.22)); }
 .bj-c:first-child { margin-left: 0; }
 .bj-c svg { width: 100%; height: auto; display: block; }
 .bj-ghost { height: 76px; border: 2px dashed rgba(255,255,255,.35); border-radius: 8px; box-sizing: border-box; margin-left: 6px; filter: none; }
@@ -533,7 +538,7 @@ const CSS = `
 .bj-hands { display: flex; gap: 14px; flex-wrap: wrap; }
 .bj-hands.bj-old { opacity: .55; }
 .bj-hand { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 16px; transition: background .2s; }
-.bj-hand.bj-on { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 2px #ffc23d; }
+.bj-hand.bj-on { background: rgba(255,248,213,.14); box-shadow: inset 0 0 0 2px #ffe2a1, 0 3px 0 rgba(10,55,47,.3); }
 .bj-hand.bj-fin { opacity: .82; }
 .bj-seat:not(.bj-mine) .bj-c { width: 38px; margin-left: -20px; }
 .bj-seat:not(.bj-mine) .bj-c:first-child { margin-left: 0; }
@@ -570,7 +575,7 @@ const CSS = `
 .bj-ctl .btn:disabled { opacity: .5; }
 .bj-betrow { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .bj-chip { position: relative; width: 56px; height: 56px; border: 0; padding: 0; background: none; border-radius: 50%; touch-action: manipulation; }
-.bj-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+.bj-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 0 rgba(255,255,255,.25)) drop-shadow(0 4px 2px rgba(0,0,0,.28)); }
 .bj-chip b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px Fredoka, Nunito, sans-serif; color: ${INK}; }
 .bj-chip:active:not(:disabled) { transform: scale(.92); }
 .bj-chip:disabled { opacity: .35; }
@@ -578,7 +583,7 @@ const CSS = `
 .bj-pot small { font: 800 11px/1.15 Nunito, sans-serif; opacity: .85; }
 .bj-pot b { font: 700 18px Fredoka, Nunito, sans-serif; }
 .bj-foot { margin: 0; text-align: center; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; gap: 5px; }
-.bj-card-msg { background: #fff; color: ${INK}; border-radius: 24px; padding: 16px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.18); max-width: 320px; }
+.bj-card-msg { background: linear-gradient(150deg, #fffdf6, #ffefe1); color: ${INK}; border: 1px solid #e8d0bc; border-radius: 24px; padding: 16px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.18); max-width: 320px; }
 .bj-card-msg h3 { margin: 0 0 6px; font: 600 22px/1.15 Fredoka, Nunito, sans-serif; }
 .bj-card-msg p { margin: 0 0 10px; }
 .bj-calm .bj-dealer { justify-content: center; }

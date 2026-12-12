@@ -22,41 +22,42 @@ const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'lug
 const CSS = `
 .sh-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 44px 10px 0; }
 .sh-top h2 { margin: 0 !important; }
-.sh-coins { display: inline-flex; align-items: center; gap: 4px; background: #fff3d6; color: #8a5a3c; border-radius: 99px; padding: 4px 12px 4px 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sh-coins { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(#fff9e8, #ffe7c0); color: #805438; border: 1px solid #e8c99e; box-shadow: 0 2px 0 #e3c8a9; border-radius: 99px; padding: 4px 12px 4px 8px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sh-coins svg, .sh-price svg { width: 16px; height: 18px; }
 .sh-price { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; font-weight: 800; }
 .sh-price s { color: var(--soft); font-weight: 700; margin-right: 2px; }
 .sh-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -18px 12px; padding: 2px 18px 4px; scrollbar-width: none; }
 .sh-tabs::-webkit-scrollbar { display: none; }
-.sh-tabs button { flex: none; border: 2px solid var(--line); background: #fff; border-radius: 99px; padding: 0 14px; min-height: 38px; font-weight: 800; font-size: 14px; color: ${INK}; }
-.sh-tabs button.on { border-color: var(--pink); background: var(--pinkp); }
+.sh-tabs button { flex: none; border: 1px solid #ead7d0; background: #fffaf3; box-shadow: 0 2px 0 rgba(111,65,75,.12); border-radius: 99px; padding: 0 14px; min-height: 39px; font-weight: 800; font-size: 14px; color: #62485c; }
+.sh-tabs button.on { border-color: #b57082; background: #ffe1d8; color: #57354f; box-shadow: 0 2px 0 #d9a8a6; }
 .sh-tabs button.vt { border-color: #ffd977; }
 .sh-tabs button.vt.on { border-color: #ffc23d; background: #fff3d6; }
 .sh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 480px) { .sh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sh-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 8px 10px 10px; display: grid; gap: 4px; position: relative; align-content: start; }
+.sh-card { border: 1px solid #e8d5cb; background: linear-gradient(160deg, #fffdf8, #fff1e9); border-radius: 20px; padding: 8px 10px 12px; display: grid; gap: 5px; position: relative; align-content: start; box-shadow: 0 3px 0 #e8d5cb, 0 8px 16px rgba(90,49,66,.07); }
 .sh-card.r3 { border-color: #d9c8f7; background: linear-gradient(#faf6ff, var(--card)); }
 .sh-card.r4 { border: 2px solid #ffc23d; background: linear-gradient(#fff8e0, var(--card)); box-shadow: 0 0 14px rgba(255,194,61,.35); }
-.sh-art { height: 80px; border-radius: 12px; background: linear-gradient(#ffeef2, #fff); display: grid; place-items: center; overflow: hidden; }
-.sh-art svg { width: 100%; height: 74px; }
+.sh-art { height: 92px; border-radius: 14px; border: 1px solid rgba(229,194,184,.65); background: radial-gradient(circle at 50% 30%, #fffef7 0%, #ffe6dd 95%); display: grid; place-items: center; overflow: hidden; position: relative; }
+.sh-art::after { content: ''; position: absolute; inset: auto 12% 6px; height: 9px; border-radius: 50%; background: rgba(96,59,68,.08); filter: blur(3px); pointer-events: none; }
+.sh-art svg { width: 100%; height: 80px; position: relative; z-index: 1; filter: drop-shadow(0 3px 2px rgba(75,45,57,.15)); }
 .sh-card.r4 .sh-art { background: radial-gradient(circle, #fff6c9, #fff 70%); }
-.sh-card b { font-family: Fredoka, Nunito, sans-serif; font-size: 16px; line-height: 1.15; }
+.sh-card b { font-family: Fredoka, Nunito, sans-serif; font-size: 17px; line-height: 1.15; color: #563b52; }
 .sh-card small { color: var(--soft); font-weight: 800; font-size: 13px; }
 .sh-card .btn { min-height: 38px; font-size: 14px; padding: 0 10px; width: 100%; }
 .sh-card .btn[disabled] { opacity: .45; }
 .sh-btns { display: grid; gap: 6px; }
-.sh-lim { position: absolute; top: 6px; left: 8px; background: ${INK}; color: #fff; border-radius: 99px; padding: 0 8px; font-size: 11px; font-weight: 800; }
-.sh-hero { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #fff3d6, #ffe1e8); border-radius: 20px; padding: 10px 14px; margin: 0 0 12px; }
+.sh-lim { position: absolute; top: 6px; left: 8px; z-index: 2; background: #56384f; color: #fff; border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 3px rgba(59,30,51,.18); }
+.sh-hero { display: flex; gap: 12px; align-items: center; background: linear-gradient(130deg, #fff3d8, #ffe0db); border: 1px solid #efd6c9; box-shadow: 0 3px 0 #e9cfc5; border-radius: 20px; padding: 13px 14px; margin: 0 0 15px; }
 .sh-hero svg { width: 46px; height: 46px; flex: none; }
 .sh-hero p { margin: 0; line-height: 1.3; }
-.sh-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 8px 10px; margin: 0 0 8px; }
+.sh-row { display: flex; align-items: center; gap: 10px; border: 1px solid #e9d8d0; background: linear-gradient(120deg, #fffdf8, #fff4ed); box-shadow: 0 2px 0 #ead7d0; border-radius: 16px; padding: 9px 10px; margin: 0 0 9px; }
 .sh-row svg.ic { width: 40px; height: 40px; flex: none; }
 .sh-row div { flex: 1; min-width: 0; }
 .sh-row b { display: block; font-family: Fredoka, Nunito, sans-serif; font-size: 16px; }
 .sh-row small { color: var(--soft); font-weight: 800; font-size: 13px; }
 .sh-row .btn { min-height: 38px; font-size: 14px; padding: 0 12px; flex: none; }
 .sh-gifts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.sh-gifts button { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 8px; display: grid; gap: 3px; justify-items: start; font: inherit; color: ${INK}; text-align: left; }
+.sh-gifts button { border: 1px solid #e9d8d0; background: linear-gradient(#fffdf8, #fff1eb); box-shadow: 0 2px 0 #e5cec8; border-radius: 16px; padding: 10px; display: grid; gap: 3px; justify-items: start; font: inherit; color: ${INK}; text-align: left; }
 .sh-gifts button.on { border-color: var(--pink); background: var(--pinkp); }
 .sh-gifts button[disabled] { opacity: .45; }
 .sh-gifts b { font-family: Fredoka, Nunito, sans-serif; font-size: 15px; }

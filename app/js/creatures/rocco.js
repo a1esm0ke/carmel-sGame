@@ -129,16 +129,23 @@ export default {
       + grow(60, 96, g, shape((() => { const L = [[24, 82], [19, 86], [15.5, 92], [14.5, 99]]; const s = spikes(L, [[.2, 4, 2.4], [.5, 4, 2.4], [.8, 3.6, 2.2]], -1); return s + ' ' + mx(s); })(), c.b2, { w: LW2 }));
 
     const foot = shape(FOOT, skin.url, { w: LW2 }) + shape(mx(FOOT), skin.url, { w: LW2 });
-    const leg = shape(LEG, skin.url, { w: LW2 }) + shape(mx(LEG), skin.url, { w: LW2 });
+    const frontLeg = (s) => {
+      const m = (p) => s < 0 ? p : mx(p);
+      const nails = CLAWS.slice(3).map(([x, y, r]) => [s < 0 ? x : 120 - x, y, r]);
+      return `<g class="pet-paw pet-paw-${s < 0 ? 'l' : 'r'}">${shape(m(LEG), skin.url, { w: LW2 })}`
+        + `<path d="${m(LEG_LINES)}" stroke="${LINE}" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".75"/>`
+        + `<path d="${dots(nails)}" fill="${c.bl}" stroke="${LINE}" stroke-width=".7"/></g>`;
+    };
+    const hindNails = CLAWS.slice(0, 3).flatMap(([x, y, r]) => [[x, y, r], [120 - x, y, r]]);
     const body = shape(TORSO, skin.url) + shape(HAUNCH, skin.url) + shape(mx(HAUNCH), skin.url)
       + `<path d="${dots(SPOTS.slice(0, 6))}" fill="${c.b2}" opacity=".42"/>`
       + foot
       + shape(BELLY, cream.url, { w: LW2 })
       + `<path d="${BELLY_LINES}" stroke="${mix(c.bl, '#8a6a3a', .45)}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>`
       + shade('M82 84 C93 90 97 100 94 107 C93 109.5 90 110.5 86 110.5 C90 102 89 92 79 86Z', INK, .1)
-      + leg
-      + `<path d="${FOOT_LINES} ${mx(FOOT_LINES)} ${LEG_LINES} ${mx(LEG_LINES)}" stroke="${LINE}" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".75"/>`
-      + `<path d="${dots(CLAWS.concat(CLAWS.map(([x, y, r]) => [120 - x, y, r])))}" fill="${c.bl}" stroke="${LINE}" stroke-width=".7"/>`
+      + frontLeg(-1) + frontLeg(1)
+      + `<path d="${FOOT_LINES} ${mx(FOOT_LINES)}" stroke="${LINE}" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".75"/>`
+      + `<path d="${dots(hindNails)}" fill="${c.bl}" stroke="${LINE}" stroke-width=".7"/>`
       // la testa: pelle, gola crema, contorno, ombra a destra, luci sulle gobbe
       + `<path d="${HEAD}" fill="${skin.url}"/>`
       + `<path d="${JAW}" fill="${cream.url}"/>`
